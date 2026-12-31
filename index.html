@@ -2327,9 +2327,10 @@
       };
 
       let ctx = null, masterGain = null, musicGain = null, sfxGain = null, dryBus = null, reverbSend = null, delaySend = null;
-      let waveNode = null, waveGain = null, waveLfo = null;
+      let waveNode = null, waveGain = null, waveLfo = null, waveFilter = null, waveLfoGain = null;
       let isMusicOn = false, userMuted = false, schedulerTimer = null, nextNoteTime = 0, currentStep = 0, currentBar = 0;
-      let activeTrackId = "brisa", popScaleIdx = 0, activeStopFade = null;
+      let activeTrackId = "brisa", popScaleIdx = 0, activeStopFade = null, resumePromise = null;
+      let resumeAfterPageHide = false, lifecycleListenersAttached = false;
 
       function midiToHz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
@@ -2355,19 +2356,25 @@
 
       function ensureContext() {
         try {
+          if (ctx && ctx.state === "closed") {
+            ctx = null;
+            masterGain = musicGain = sfxGain = dryBus = reverbSend = delaySend = null;
+            waveNode = waveGain = waveLfo = waveFilter = waveLfoGain = null;
+            resumePromise = null;
+          }
           if (!ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return false;
             ctx = new AC();
 
             const comp = ctx.createDynamicsCompressor();
-            comp.threshold.value = -16;
+            comp.threshold.value = -14;
             comp.knee.value = 26;
-            comp.ratio.value = 3.5;
+            comp.ratio.value = 3;
             comp.connect(ctx.destination);
 
             masterGain = ctx.createGain();
-            masterGain.gain.value = 1;
+            masterGain.gain.value = 0.72;
             masterGain.connect(comp);
 
             musicGain = ctx.createGain();
@@ -2404,14 +2411,30 @@
             delayFb.connect(delayNode);
             delayNode.connect(musicGain);
           }
-          if (ctx.state === "suspended") ctx.resume().catch(() => {});
           return true;
         } catch (e) {
+          console.warn("No se pudo inicializar el audio.", e);
           return false;
         }
       }
 
+      function resumeContext() {
+        if (!ctx || ctx.state === "closed") return Promise.resolve(false);
+        if (ctx.state === "running") return Promise.resolve(true);
+        if (resumePromise) return resumePromise;
+        const resumingContext = ctx;
+        resumePromise = resumingContext.resume().then(() => resumingContext.state === "running").catch(error => {
+          console.warn("No se pudo reanudar el audio.", error);
+          return false;
+        }).then(running => {
+          if (ctx === resumingContext) resumePromise = null;
+          return running && ctx === resumingContext;
+        });
+        return resumePromise;
+      }
+
       function routeVoice(node, revAmt = 0.38, delAmt = 0.12, targetBus = null) {
+        const ownedNodes = [node];
         node.connect(targetBus || dryBus);
         if (!targetBus) {
           if (revAmt > 0 && reverbSend) {
@@ -2419,14 +2442,33 @@
             rs.gain.value = revAmt;
             node.connect(rs);
             rs.connect(reverbSend);
+            ownedNodes.push(rs);
           }
           if (delAmt > 0 && delaySend) {
             const ds = ctx.createGain();
             ds.gain.value = delAmt;
             node.connect(ds);
             ds.connect(delaySend);
+            ownedNodes.push(ds);
           }
         }
+        return ownedNodes;
+      }
+
+      function finishVoice(sources, ownedNodes, stopAt) {
+        let remaining = sources.length;
+        const cleanup = () => {
+          remaining--;
+          if (remaining > 0) return;
+          ownedNodes.forEach(node => {
+            try { node.disconnect(); } catch (e) { /* Already disconnected. */ }
+          });
+          sources.forEach(source => {
+            try { source.disconnect(); } catch (e) { /* Already disconnected. */ }
+          });
+        };
+        sources.forEach(source => { source.onended = cleanup; });
+        sources.forEach(source => source.stop(stopAt));
       }
 
       function playKalimba(midi, time, dur, vel, dest) {
@@ -2434,7 +2476,8 @@
         const out = ctx.createGain();
         out.gain.setValueAtTime(0.0001, time);
         out.gain.linearRampToValueAtTime(vel, time + 0.006);
-        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.45, dur));
+        const releaseAt = time + Math.max(0.45, dur);
+        out.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
 
         const osc1 = ctx.createOscillator();
         osc1.type = "sine";
@@ -2446,14 +2489,16 @@
         osc2.type = "sine";
         osc2.frequency.setValueAtTime(f * 2, time);
         g2.gain.setValueAtTime(0.11, time);
-        g2.gain.exponentialRampToValueAtTime(0.0001, time + Math.min(0.45, dur * 0.4));
+        const harmonicEnd = time + Math.min(0.45, dur * 0.4);
+        g2.gain.exponentialRampToValueAtTime(0.0001, harmonicEnd);
         osc2.connect(g2);
         g2.connect(out);
 
-        routeVoice(out, 0.52, 0.22, dest);
-        const end = time + Math.max(0.5, dur) + 0.06;
-        osc1.start(time); osc1.stop(end);
-        osc2.start(time); osc2.stop(end);
+        const end = releaseAt + 0.04;
+        const ownedNodes = routeVoice(out, 0.52, 0.22, dest);
+        ownedNodes.push(g2);
+        osc1.start(time); osc2.start(time);
+        finishVoice([osc1, osc2], ownedNodes, end);
       }
 
       function playFeltPiano(midi, time, dur, vel) {
@@ -2464,14 +2509,17 @@
         const out = ctx.createGain();
         out.gain.setValueAtTime(0.0001, time);
         out.gain.linearRampToValueAtTime(vel, time + 0.015);
-        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.7, dur));
+        const releaseAt = time + Math.max(0.7, dur);
+        out.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
         const osc = ctx.createOscillator();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(f, time);
         osc.connect(filter);
         filter.connect(out);
-        routeVoice(out, 0.5, 0.14);
-        osc.start(time); osc.stop(time + Math.max(0.75, dur) + 0.08);
+        const ownedNodes = routeVoice(out, 0.5, 0.14);
+        ownedNodes.push(filter);
+        osc.start(time);
+        finishVoice([osc], ownedNodes, releaseAt + 0.04);
       }
 
       function playNylonPluck(midi, time, dur, vel) {
@@ -2479,13 +2527,15 @@
         const out = ctx.createGain();
         out.gain.setValueAtTime(0.0001, time);
         out.gain.linearRampToValueAtTime(vel, time + 0.008);
-        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.38, dur));
+        const releaseAt = time + Math.max(0.38, dur);
+        out.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
         const osc = ctx.createOscillator();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(f, time);
         osc.connect(out);
-        routeVoice(out, 0.42, 0.15);
-        osc.start(time); osc.stop(time + Math.max(0.42, dur) + 0.05);
+        const ownedNodes = routeVoice(out, 0.42, 0.15);
+        osc.start(time);
+        finishVoice([osc], ownedNodes, releaseAt + 0.04);
       }
 
       function playCelesta(midi, time, dur, vel) {
@@ -2495,29 +2545,35 @@
       function playWarmPad(midis, time, dur, vel) {
         const out = ctx.createGain();
         out.gain.setValueAtTime(0.0001, time);
+        const releaseAt = time + dur + 0.3;
         out.gain.linearRampToValueAtTime(vel, time + Math.min(0.8, dur * 0.3));
-        out.gain.linearRampToValueAtTime(0.0001, time + dur + 0.3);
-        routeVoice(out, 0.6, 0);
+        out.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
+        const ownedNodes = routeVoice(out, 0.6, 0);
+        const sources = [];
         midis.forEach((m, i) => {
           const osc = ctx.createOscillator();
           osc.type = i % 2 === 0 ? "sine" : "triangle";
           osc.frequency.setValueAtTime(midiToHz(m), time);
           osc.connect(out);
-          osc.start(time); osc.stop(time + dur + 0.38);
+          osc.start(time);
+          sources.push(osc);
         });
+        finishVoice(sources, ownedNodes, releaseAt + 0.04);
       }
 
       function playBass(midi, time, dur, vel) {
         const out = ctx.createGain();
         out.gain.setValueAtTime(0.0001, time);
         out.gain.linearRampToValueAtTime(vel, time + 0.025);
-        out.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.15);
+        const releaseAt = time + dur + 0.15;
+        out.gain.exponentialRampToValueAtTime(0.0001, releaseAt);
         const osc = ctx.createOscillator();
         osc.type = "sine";
         osc.frequency.setValueAtTime(midiToHz(midi), time);
         osc.connect(out);
-        routeVoice(out, 0.18, 0);
-        osc.start(time); osc.stop(time + dur + 0.22);
+        const ownedNodes = routeVoice(out, 0.18, 0);
+        osc.start(time);
+        finishVoice([osc], ownedNodes, releaseAt + 0.04);
       }
 
       function startWaves(level = 0.042) {
@@ -2535,12 +2591,22 @@
             b2 = 0.950 * b2 + white * 0.048;
             data[i] = (b0 + b1 + b2) * 1.45;
           }
+          const edge = Math.floor(ctx.sampleRate * 0.04);
+          for (let i = 0; i < edge; i++) {
+            const fadeIn = Math.sin((i / edge) * Math.PI / 2);
+            const fadeOut = Math.cos((i / edge) * Math.PI / 2);
+            data[i] *= fadeIn;
+            data[len - edge + i] *= fadeOut;
+          }
+          data[0] = 0;
+          data[len - 1] = 0;
           const src = ctx.createBufferSource();
           src.buffer = buf; src.loop = true;
           const lp = ctx.createBiquadFilter();
           lp.type = "lowpass"; lp.frequency.value = 420;
           waveGain = ctx.createGain();
-          waveGain.gain.value = level * 0.55;
+          waveGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          waveGain.gain.linearRampToValueAtTime(level * 0.55, ctx.currentTime + 0.15);
           waveLfo = ctx.createOscillator();
           waveLfo.type = "sine"; waveLfo.frequency.value = 0.11;
           const lfoGain = ctx.createGain();
@@ -2549,16 +2615,39 @@
           lfoGain.connect(waveGain.gain);
           src.connect(lp); lp.connect(waveGain); waveGain.connect(musicGain);
           src.start(); waveLfo.start();
-          waveNode = src;
-        } catch (e) {}
+          waveNode = src; waveFilter = lp; waveLfoGain = lfoGain;
+        } catch (e) {
+          console.warn("No se pudo iniciar el sonido de olas.", e);
+        }
       }
 
       function stopWaves() {
-        try {
-          if (waveNode) { waveNode.stop(); waveNode.disconnect(); waveNode = null; }
-          if (waveLfo) { waveLfo.stop(); waveLfo.disconnect(); waveLfo = null; }
-          waveGain = null;
-        } catch (e) {}
+        const src = waveNode;
+        const gain = waveGain;
+        const lfo = waveLfo;
+        const filter = waveFilter;
+        const lfoGain = waveLfoGain;
+        waveNode = waveGain = waveLfo = waveFilter = waveLfoGain = null;
+        if (!src || !ctx) return;
+        const now = ctx.currentTime;
+        const stopAt = now + 0.12;
+        if (lfoGain) lfoGain.disconnect();
+        if (lfo) {
+          lfo.onended = () => { try { lfo.disconnect(); } catch (e) { /* Already disconnected. */ } };
+          try { lfo.stop(stopAt); } catch (e) { /* Already stopped. */ }
+        }
+        if (gain) {
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+          gain.gain.linearRampToValueAtTime(0.0001, stopAt);
+        }
+        src.onended = () => {
+          try { src.disconnect(); } catch (e) { /* Already disconnected. */ }
+          [filter, gain, lfoGain].forEach(node => {
+            if (node) try { node.disconnect(); } catch (e) { /* Already disconnected. */ }
+          });
+        };
+        try { src.stop(stopAt); } catch (e) { /* Already stopped. */ }
       }
 
       function scheduleStep(track, stepDur, barIdx, stepIdx, when) {
@@ -2587,7 +2676,9 @@
         if (!isMusicOn || !ctx || document.hidden || ctx.state !== "running") return;
         const track = TRACKS[activeTrackId] || TRACKS.brisa;
         const stepDur = (60 / track.bpm) * 0.5;
-        while (nextNoteTime < ctx.currentTime + 0.18) {
+        const now = ctx.currentTime;
+        if (nextNoteTime < now - 0.1) nextNoteTime = now + 0.06;
+        while (nextNoteTime < now + 0.18) {
           scheduleStep(track, stepDur, currentBar, currentStep, nextNoteTime);
           nextNoteTime += stepDur;
           currentStep++;
@@ -2598,24 +2689,34 @@
         }
       }
 
+      function startScheduler(resetClock = false) {
+        if (!isMusicOn || !ctx || document.hidden || ctx.state !== "running") return;
+        if (resetClock) nextNoteTime = ctx.currentTime + 0.06;
+        if (schedulerTimer === null) schedulerTimer = setInterval(schedulerTick, 40);
+        schedulerTick();
+      }
+
       function handleVisibilityChange() {
         if (document.hidden) {
           clearInterval(schedulerTimer);
           schedulerTimer = null;
-          if (ctx && ctx.state === "running") ctx.suspend().catch(error => console.warn("No se pudo suspender el audio.", error));
+          if (ctx && ctx.state === "running") {
+            ctx.suspend().catch(error => console.warn("No se pudo suspender el audio.", error));
+          }
           return;
         }
         if (!isMusicOn || !ctx) return;
-        ctx.resume().then(() => {
-          if (!isMusicOn || document.hidden || !ctx) return;
-          nextNoteTime = ctx.currentTime + 0.06;
-          clearInterval(schedulerTimer);
-          schedulerTimer = setInterval(schedulerTick, 40);
-          schedulerTick();
-        }).catch(error => console.warn("No se pudo reanudar el audio.", error));
+        resumeContext().then(running => {
+          if (running) startScheduler(true);
+        });
       }
 
-      document.addEventListener("visibilitychange", handleVisibilityChange);
+      function attachLifecycleListeners() {
+        if (lifecycleListenersAttached) return;
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        lifecycleListenersAttached = true;
+      }
+      attachLifecycleListeners();
 
       function updateButtons() {
         [document.getElementById("homeMusicBtn"), document.getElementById("studioMusicBtn")].forEach(btn => {
@@ -2647,10 +2748,11 @@
         musicGain.gain.linearRampToValueAtTime(getTargetVol(), ctx.currentTime + 0.4);
         const track = TRACKS[activeTrackId];
         if (track.waves) startWaves(track.waveLevel || 0.042); else stopWaves();
-        nextNoteTime = ctx.currentTime + 0.06;
         clearInterval(schedulerTimer);
-        schedulerTimer = setInterval(schedulerTick, 40);
-        schedulerTick();
+        schedulerTimer = null;
+        resumeContext().then(running => {
+          if (running && isMusicOn) startScheduler(true);
+        });
         updateButtons();
       }
 
@@ -2671,7 +2773,7 @@
       function toggleMusic() { if (isMusicOn) stopMusic(true); else startMusic(false); }
       function autoStartIfEnabled() {
         if (appSettings.musicEnabledDefault !== false && !userMuted && !isMusicOn) startMusic(false);
-        else ensureContext();
+        else if (ensureContext()) resumeContext();
       }
 
       function dispose() {
@@ -2681,9 +2783,13 @@
         schedulerTimer = null;
         activeStopFade = null;
         stopWaves();
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
+        if (lifecycleListenersAttached) {
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+          lifecycleListenersAttached = false;
+        }
         const closingContext = ctx;
         ctx = null;
+        resumePromise = null;
         masterGain = musicGain = sfxGain = dryBus = reverbSend = delaySend = null;
         if (closingContext && closingContext.state !== "closed") {
           closingContext.close().catch(error => console.warn("No se pudo cerrar AudioContext.", error));
@@ -2691,37 +2797,58 @@
       }
 
       function restore() {
-        document.addEventListener("visibilitychange", handleVisibilityChange);
+        attachLifecycleListeners();
+        if (!resumeAfterPageHide || !isMusicOn) return;
+        resumeAfterPageHide = false;
+        resumeContext().then(running => {
+          if (!running || !isMusicOn || document.hidden || !ctx) return;
+          musicGain.gain.cancelScheduledValues(ctx.currentTime);
+          musicGain.gain.setValueAtTime(Math.max(0.0001, musicGain.gain.value), ctx.currentTime);
+          musicGain.gain.linearRampToValueAtTime(getTargetVol(), ctx.currentTime + 0.18);
+          startScheduler(true);
+        });
+      }
+
+      function pageHide() {
+        resumeAfterPageHide = isMusicOn;
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+        if (ctx && ctx.state === "running") {
+          ctx.suspend().catch(error => console.warn("No se pudo pausar el audio al salir.", error));
+        }
       }
 
       function sfxPop() {
         if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        resumeContext();
         try {
           const track = TRACKS[appSettings.melody] || TRACKS.brisa;
           const midi = track.pent[popScaleIdx % track.pent.length];
           popScaleIdx++;
           playKalimba(midi, ctx.currentTime + 0.005, 0.4, 0.22, sfxGain);
-        } catch (e) {}
+        } catch (e) { console.warn("No se pudo reproducir el efecto de selección.", e); }
       }
 
       function sfxUndo() {
         if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        resumeContext();
         try {
           const t = ctx.currentTime + 0.005;
           playKalimba(67, t, 0.22, 0.16, sfxGain);
           playKalimba(62, t + 0.075, 0.28, 0.14, sfxGain);
-        } catch (e) {}
+        } catch (e) { console.warn("No se pudo reproducir el efecto de deshacer.", e); }
       }
 
       function sfxFanfare() {
         if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        resumeContext();
         try {
           const t = ctx.currentTime + 0.01;
           [65, 69, 72, 76, 77, 81].forEach((m, i) => playKalimba(m, t + i * 0.085, 1.3, 0.19, sfxGain));
-        } catch (e) {}
+        } catch (e) { console.warn("No se pudo reproducir la fanfarria.", e); }
       }
 
-      return { toggleMusic, startMusic, stopMusic, autoStartIfEnabled, setVolume, sfxPop, sfxUndo, sfxFanfare, isPlaying: () => isMusicOn, ensureContext, dispose, restore };
+      return { toggleMusic, startMusic, stopMusic, autoStartIfEnabled, setVolume, sfxPop, sfxUndo, sfxFanfare, isPlaying: () => isMusicOn, ensureContext, dispose, pageHide, restore };
     })();
 
     /* =====================================================================
@@ -3825,7 +3952,7 @@
       activePointers.clear();
       activeSvgObjectUrls.forEach(url => URL.revokeObjectURL(url));
       activeSvgObjectUrls.clear();
-      AudioEngine.dispose();
+      AudioEngine.pageHide();
     });
     window.addEventListener("pageshow", () => AudioEngine.restore());
   </script>
