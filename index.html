@@ -1052,6 +1052,127 @@
       from { opacity: 0; transform: translate(-50%, 8px); }
       to { opacity: 1; transform: translate(-50%, 0); }
     }
+
+    /* Pulido visual y movimiento accesible */
+    #splashScreen:not(.is-hiding) {
+      animation: splashArrive 480ms cubic-bezier(.2, .75, .25, 1) both;
+    }
+    #splashScreen.is-hiding {
+      transform: translateY(-6px) scale(.99);
+      transition:
+        opacity 360ms ease,
+        transform 360ms cubic-bezier(.4, 0, .8, .3),
+        visibility 360ms;
+    }
+    .splash-art-wrap img {
+      animation: splashArtworkIn 520ms ease-out both;
+    }
+    .splash-play-btn { animation-duration: 2.8s; }
+    @keyframes splashArrive {
+      from { opacity: 0; transform: translateY(8px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes splashArtworkIn {
+      from { opacity: 0; transform: scale(.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulsePlay {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.02); }
+    }
+    @keyframes pulsePlayInline {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    .landscape-card {
+      transition:
+        transform 160ms cubic-bezier(.2, .8, .2, 1),
+        box-shadow 160ms ease,
+        border-color 160ms ease;
+    }
+    .card-thumb img {
+      opacity: 0;
+      transition: opacity 180ms ease, transform 220ms ease;
+    }
+    .card-thumb img.is-loaded { opacity: 1; }
+    .card-thumb.is-loading::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 25%, rgba(255,255,255,.72) 48%, transparent 70%);
+      transform: translateX(-100%);
+      animation: thumbnailShimmer 1.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .card-thumb.has-error::after {
+      content: "🌊";
+      position: absolute;
+      font-size: 28px;
+    }
+    .card-done-badge {
+      z-index: 2;
+      animation: badgePop 280ms cubic-bezier(.2, 1.4, .4, 1) both;
+    }
+    @keyframes thumbnailShimmer {
+      to { transform: translateX(100%); }
+    }
+    @keyframes badgePop {
+      from { opacity: 0; transform: scale(.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (hover: hover) {
+      .landscape-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 0 rgba(210,198,176,.55);
+      }
+      .landscape-card:hover .card-thumb img.is-loaded { transform: scale(1.025); }
+    }
+
+    .paint-swatch.selected {
+      border: 3px solid #FFFFFF;
+      outline: 3px solid #1E293B;
+      outline-offset: 2px;
+      box-shadow:
+        0 6px 0 rgba(15,23,42,.2),
+        inset 0 3px 0 rgba(255,255,255,.35);
+    }
+    .tool-pill.active {
+      box-shadow: 0 3px 0 var(--primary), 0 0 0 3px rgba(2,132,199,.16);
+    }
+    .zoom-label { transition: color 140ms ease, transform 140ms ease; }
+    .zoom-label:active { transform: scale(.94); }
+
+    .modal-backdrop {
+      padding:
+        calc(16px + var(--safe-top))
+        calc(16px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(16px + var(--safe-left));
+    }
+    .done-card {
+      max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(160deg, #FFFFFF 0%, #FFFBEB 100%);
+    }
+
+    :is(.landscape-card, .toy-btn, .tool-pill, .paint-swatch, .zoom-btn):focus-visible {
+      outline: 3px solid #0369A1;
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2480,6 +2601,7 @@
         [document.getElementById("homeMusicBtn"), document.getElementById("studioMusicBtn")].forEach(btn => {
           if (!btn) return;
           btn.textContent = isMusicOn ? "🎵" : "🔇";
+          btn.setAttribute("aria-label", isMusicOn ? "Silenciar música" : "Activar música");
           btn.classList.toggle("is-playing", isMusicOn);
         });
       }
@@ -2587,6 +2709,18 @@
      * ===================================================================== */
     function getVisibleModels() { return catalog.models.filter(m => m.visible !== false); }
 
+    function prepareThumbnail(img, thumb) {
+      thumb.classList.add("is-loading");
+      img.addEventListener("load", () => {
+        thumb.classList.remove("is-loading");
+        img.classList.add("is-loaded");
+      }, { once: true });
+      img.addEventListener("error", () => {
+        thumb.classList.remove("is-loading");
+        thumb.classList.add("has-error");
+      }, { once: true });
+    }
+
     function renderHome() {
       const visibleModels = getVisibleModels();
       const packIdsUsed = [...new Set(visibleModels.map(m => m.packId))];
@@ -2634,6 +2768,7 @@
         const savedProg = safeGetJson(getProgressKey(model.id), null);
         if (savedProg && savedProg.thumb) {
           const img = document.createElement("img");
+          prepareThumbnail(img, thumb);
           img.src = savedProg.thumb;
           img.alt = model.title;
           thumb.appendChild(img);
@@ -2641,6 +2776,7 @@
           thumb.innerHTML = model.assetData;
         } else {
           const img = document.createElement("img");
+          prepareThumbnail(img, thumb);
           img.src = model.assetData;
           img.alt = model.title;
           thumb.appendChild(img);
@@ -2748,6 +2884,7 @@
           + (hex === activeColor ? " selected" : "");
         btn.style.background = hex;
         btn.setAttribute("aria-label", "Color " + hex);
+        btn.setAttribute("aria-pressed", String(hex === activeColor));
         btn.addEventListener("click", () => {
           AudioEngine.sfxPop();
           activeColor = hex;
@@ -2770,13 +2907,23 @@
     }
 
     function highlightActiveSwatch(targetBtn) {
-      document.querySelectorAll("#paletteRow .paint-swatch").forEach(b => b.classList.remove("selected"));
-      if (targetBtn) targetBtn.classList.add("selected");
+      document.querySelectorAll("#paletteRow .paint-swatch").forEach(btn => {
+        btn.classList.remove("selected");
+        btn.setAttribute("aria-pressed", "false");
+      });
+      if (targetBtn) {
+        targetBtn.classList.add("selected");
+        targetBtn.setAttribute("aria-pressed", "true");
+      }
     }
 
     function setTool(tool) {
       activeTool = tool;
-      document.querySelectorAll("[data-tool]").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === tool));
+      document.querySelectorAll("[data-tool]").forEach(btn => {
+        const selected = btn.dataset.tool === tool;
+        btn.classList.toggle("active", selected);
+        btn.setAttribute("aria-pressed", String(selected));
+      });
       document.getElementById("brushSizesBar").classList.toggle("hidden", tool !== "brush" && tool !== "eraser");
       canvasStage.style.cursor = tool === "pan" ? "grab" : tool === "brush" ? "crosshair" : "pointer";
     }
@@ -3174,16 +3321,27 @@
     let confettiFrame = null;
     function launchConfetti() {
       if (confettiFrame !== null) cancelAnimationFrame(confettiFrame);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const c = document.getElementById("confettiCanvas");
       const ctx = c.getContext("2d");
       c.width = window.innerWidth; c.height = window.innerHeight;
       const colors = ["#38BDF8", "#FACC15", "#10B981", "#F97316", "#FB7185", "#A855F7"];
-      const pieces = Array.from({ length: 120 }, () => ({
-        x: Math.random() * c.width, y: -20 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 6, vy: 3.5 + Math.random() * 4.5,
-        size: 7 + Math.random() * 8, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      }));
+      const pieceCount = window.matchMedia("(max-width: 640px)").matches ? 52 : 84;
+      const originX = c.width / 2;
+      const originY = c.height * 0.32;
+      const pieces = Array.from({ length: pieceCount }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 5;
+        return {
+          x: originX, y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 6 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      });
       let frames = 0;
       function tick() {
         ctx.clearRect(0, 0, c.width, c.height);
@@ -3193,7 +3351,7 @@
           ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
           ctx.restore();
         });
-        if (++frames < 150) confettiFrame = requestAnimationFrame(tick);
+        if (++frames < 96) confettiFrame = requestAnimationFrame(tick);
         else { confettiFrame = null; ctx.clearRect(0, 0, c.width, c.height); }
       }
       confettiFrame = requestAnimationFrame(tick);
