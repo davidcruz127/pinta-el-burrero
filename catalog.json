@@ -1,0 +1,122 @@
+{
+  "packs": [
+    {
+      "id": "el_burrero",
+      "name": "El Burrero",
+      "location": "Ingenio, Gran Canaria"
+    }
+  ],
+  "settings": {
+    "melody": "brisa",
+    "volume": 0.34,
+    "musicEnabledDefault": true,
+    "sfxEnabled": true
+  },
+  "userImagesVersion": 3,
+  "models": [
+    {
+      "id": "nuevas_costa_molinos",
+      "packId": "el_burrero",
+      "title": "Costa y molinos eólicos",
+      "difficulty": "Media",
+      "description": "La costa de El Burrero con las olas y los molinos eólicos.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 563,
+      "palette": ["#7DD3FC", "#0284C7", "#0F766E", "#FDE68A", "#78716C", "#F8FAFC", "#94A3B8", "#FACC15"],
+      "visible": true,
+      "assetData": "./assets/costa-molinos-eolicos.png"
+    },
+    {
+      "id": "nuevas_barcas_playa",
+      "packId": "el_burrero",
+      "title": "Barcas en la playa",
+      "difficulty": "Media",
+      "description": "Barcas de pesca varadas en la arena junto al Roque.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 562,
+      "palette": ["#BAE6FD", "#0EA5E9", "#F8FAFC", "#FDE68A", "#92400E", "#EF4444", "#2563EB", "#10B981"],
+      "visible": true,
+      "assetData": "./assets/barcas-en-la-playa.png"
+    },
+    {
+      "id": "nuevas_costa_casas",
+      "packId": "el_burrero",
+      "title": "Casas junto al mar",
+      "difficulty": "Detallada",
+      "description": "Vista de la costa, la playa y las casas junto al mar.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 562,
+      "palette": ["#7DD3FC", "#0284C7", "#FDE68A", "#F8FAFC", "#F97316", "#FB7185", "#22C55E", "#D6D3D1"],
+      "visible": true,
+      "assetData": "./assets/costa-casas-y-playa.png"
+    },
+    {
+      "id": "nuevas_roque_bahia",
+      "packId": "el_burrero",
+      "title": "El Roque y la bahía",
+      "difficulty": "Fácil",
+      "description": "El Roque y la orilla de la bahía de El Burrero.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 562,
+      "palette": ["#BAE6FD", "#0284C7", "#F8FAFC", "#FDE68A", "#64748B", "#78716C", "#F97316", "#FACC15"],
+      "visible": true,
+      "assetData": "./assets/el-roque-y-la-bahia.png"
+    },
+    {
+      "id": "nuevas_letras_burrero",
+      "packId": "el_burrero",
+      "title": "Letras de El Burrero",
+      "difficulty": "Media",
+      "description": "Las letras de BURRERO en el paseo marítimo.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 667,
+      "palette": ["#38BDF8", "#0284C7", "#FACC15", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#FB7185"],
+      "visible": true,
+      "assetData": "./assets/letras-del-burrero.png"
+    },
+    {
+      "id": "nuevas_paseo_maritimo",
+      "packId": "el_burrero",
+      "title": "Paseo marítimo",
+      "difficulty": "Fácil",
+      "description": "Farolas y paseo junto al mar.",
+      "mode": "png_flood",
+      "width": 750,
+      "height": 1000,
+      "palette": ["#BAE6FD", "#0284C7", "#D6D3D1", "#94A3B8", "#64748B", "#F8FAFC", "#FACC15", "#22C55E"],
+      "visible": true,
+      "assetData": "./assets/paseo-maritimo.png"
+    },
+    {
+      "id": "nuevas_paseo_esculturas",
+      "packId": "el_burrero",
+      "title": "Paseo entre esculturas",
+      "difficulty": "Detallada",
+      "description": "Perspectiva del paseo flanqueado por esculturas y farolas.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 667,
+      "palette": ["#7DD3FC", "#0284C7", "#D6D3D1", "#A8A29E", "#F97316", "#2563EB", "#22C55E", "#FACC15"],
+      "visible": true,
+      "assetData": "./assets/paseo-entre-esculturas.png"
+    },
+    {
+      "id": "nuevas_portada_burrero",
+      "packId": "el_burrero",
+      "title": "Portada: Pinta El Burrero",
+      "difficulty": "Detallada",
+      "description": "Una lámina panorámica con distintos rincones de El Burrero.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 750,
+      "palette": ["#38BDF8", "#0284C7", "#FDE68A", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#D6D3D1"],
+      "visible": true,
+      "assetData": "./assets/portada-pinta-el-burrero.png"
+    }
+  ]
+}

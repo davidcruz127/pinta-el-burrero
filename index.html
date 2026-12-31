@@ -1,0 +1,3655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284C7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pinta El Burrero" />
+  <title>Pinta El Burrero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF7F0;
+      --bg-dots: #EFE9DC;
+      --surface: #FFFFFF;
+      --border: #E5DDD0;
+      --primary: #0284C7;
+      --primary-dark: #0369A1;
+      --primary-soft: #E0F2FE;
+      --sun: #F59E0B;
+      --sun-dark: #D97706;
+      --green: #10B981;
+      --green-dark: #059669;
+      --coral: #F97316;
+      --coral-dark: #EA580C;
+      --danger: #EF4444;
+      --danger-dark: #DC2626;
+      --ink: #1E293B;
+      --muted: #64748B;
+      --radius: 22px;
+      --shadow-sm: 0 3px 0 rgba(30,41,59,0.08);
+      --shadow-card: 0 6px 0 rgba(210,198,176,0.55);
+      --font-display: 'Fredoka', 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      overscroll-behavior: none;
+    }
+
+    body { overflow-x: hidden; }
+    .hidden { display: none !important; }
+
+    /* ---------- BOTONES ESTILO JUGUETE ---------- */
+    .toy-btn {
+      font-family: var(--font-display);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 50px;
+      min-height: 50px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      font-size: 16px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      touch-action: manipulation;
+    }
+    .toy-btn:active { transform: translateY(3px); }
+    .toy-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 2.5px solid #E2E8F0;
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+    .btn-white:active { box-shadow: 0 1px 0 #CBD5E1; }
+
+    .btn-blue {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: 2.5px solid var(--primary-dark);
+      box-shadow: 0 4px 0 var(--primary-dark);
+    }
+    .btn-blue:active { box-shadow: 0 1px 0 var(--primary-dark); }
+
+    .btn-green {
+      background: var(--green);
+      color: #FFFFFF;
+      border: 2.5px solid var(--green-dark);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+    .btn-green:active { box-shadow: 0 1px 0 var(--green-dark); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+      border: 2.5px solid var(--danger-dark);
+      box-shadow: 0 4px 0 var(--danger-dark);
+    }
+    .btn-danger:active { box-shadow: 0 1px 0 var(--danger-dark); }
+
+    .btn-icon {
+      padding: 0;
+      width: 50px;
+      height: 50px;
+      font-size: 22px;
+      border-radius: 16px;
+    }
+
+    /* ---------- SPLASH DE INICIO ---------- */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(18px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      text-align: center;
+      background: #75C7DF;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.is-hiding {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-sun-badge,
+    .splash-title,
+    .splash-subtitle,
+    .splash-waves {
+      display: none;
+    }
+    .splash-art-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .splash-art-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -24px;
+      background: url("./assets/Splash.jpeg") center / cover no-repeat;
+      filter: blur(18px) brightness(0.78);
+      transform: scale(1.05);
+    }
+    .splash-art-wrap img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      object-position: center;
+    }
+    .splash-play-btn {
+      position: absolute;
+      z-index: 2;
+      top: 62%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(22px, 5vw, 28px);
+      padding: 16px 42px;
+      min-height: 68px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      color: #422006;
+      border: 4px solid #FFFFFF;
+      outline: 3px solid #B45309;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+      box-shadow:
+        0 7px 0 #B45309,
+        0 14px 30px rgba(30,41,59,0.45),
+        0 0 0 6px rgba(253,224,71,0.45);
+      animation: pulsePlay 2.2s ease-in-out infinite;
+    }
+    .splash-play-btn:active {
+      transform: translate(-50%, -46%);
+      box-shadow: 0 2px 0 #B45309, 0 8px 18px rgba(30,41,59,0.35);
+      animation: none;
+    }
+    @media (max-width: 640px), (max-height: 500px) and (pointer: coarse) {
+      #splashScreen::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        inset: -24px;
+        background: url("./assets/Splash.jpeg") center / cover no-repeat;
+        filter: blur(18px) brightness(0.78);
+        transform: scale(1.05);
+        pointer-events: none;
+      }
+      #splashScreen {
+        gap: clamp(12px, 3vh, 24px);
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .splash-art-wrap {
+        position: relative;
+        z-index: 1;
+        inset: auto;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom));
+        aspect-ratio: 4 / 3;
+        flex: 0 1 auto;
+      }
+      .splash-art-wrap::before {
+        display: none;
+      }
+      .splash-play-btn {
+        position: relative;
+        top: auto;
+        left: auto;
+        bottom: auto;
+        width: min(86vw, 320px);
+        min-height: 64px;
+        padding: 12px 20px;
+        font-size: clamp(21px, 6vw, 27px);
+        transform: none;
+        animation-name: pulsePlayInline;
+      }
+      .splash-play-btn:active {
+        transform: translateY(3px);
+      }
+    }
+    @keyframes pulsePlay {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.04); }
+    }
+    @keyframes pulsePlayInline {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .splash-waves {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      background: linear-gradient(180deg, rgba(56,189,248,0.0) 0%, rgba(56,189,248,0.24) 100%);
+      pointer-events: none;
+    }
+
+    /* ---------- HOME VIEW ---------- */
+    #homeView {
+      min-height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    }
+
+    .home-banner {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 52%, #E0F2FE 100%);
+      border: 3px solid #FDE68A;
+      border-radius: 28px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 7px 0 rgba(245, 158, 11, 0.22);
+      margin-bottom: 16px;
+    }
+
+    .banner-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .banner-sun {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #FEF08A, #FBBF24);
+      border: 3px solid #F59E0B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 4px 0 rgba(217,119,6,0.35);
+      animation: floatSun 3.4s ease-in-out infinite;
+    }
+
+    .banner-text { min-width: 0; }
+    .banner-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5.2vw, 32px);
+      line-height: 1.05;
+      color: var(--primary-dark);
+      letter-spacing: -0.3px;
+    }
+    .banner-subtitle {
+      margin: 3px 0 0;
+      font-size: clamp(13px, 3.2vw, 15px);
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .music-toggle {
+      flex-shrink: 0;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      font-size: 24px;
+      background: #FFFFFF;
+      border: 3px solid #BAE6FD;
+      box-shadow: 0 4px 0 #7DD3FC;
+    }
+    .music-toggle.is-playing {
+      background: linear-gradient(135deg, #E0F2FE, #FEF9C3);
+      border-color: var(--primary);
+      box-shadow: 0 4px 0 var(--primary-dark), 0 0 14px rgba(56,189,248,0.35);
+      animation: pulseNote 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseNote {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .pack-chips {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pack-chips::-webkit-scrollbar { display: none; }
+
+    .pack-chip {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CBD5E1;
+      touch-action: manipulation;
+    }
+    .pack-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+      box-shadow: 0 3px 0 var(--primary-dark);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .landscape-card {
+      background: var(--surface);
+      border: 3px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      position: relative;
+      text-align: left;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    .landscape-card:hover {
+      border-color: #7DD3FC;
+      transform: translateY(-2px);
+    }
+    .landscape-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(210,198,176,0.55);
+    }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px;
+    }
+    .card-thumb img, .card-thumb svg {
+      max-width: 100%;
+      max-height: 100%;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .card-done-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2.5px solid #FFFFFF;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .card-meta { display: flex; flex-direction: column; gap: 4px; padding: 0 4px 2px; }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: clamp(15px, 3.6vw, 18px);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .card-badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .diff-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .diff-facil { background: #DCFCE7; color: #166534; }
+    .diff-media { background: #FEF3C7; color: #92400E; }
+    .diff-detallada { background: #FFE4E6; color: #9F1239; }
+
+    .palette-dots { display: inline-flex; gap: 3px; margin-left: auto; }
+    .palette-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(15,23,42,0.18);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: #FFFFFF;
+      border: 3px dashed #CBD5E1;
+      border-radius: 26px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    /* ---------- STUDIO VIEW ---------- */
+    #studioView {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #F3EFE6;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .studio-topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border-bottom: 3px solid #E5DDD0;
+      z-index: 5;
+    }
+    .studio-topbar-left, .studio-topbar-right { display: flex; align-items: center; gap: 7px; }
+    .studio-title-label {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 28vw;
+      display: none;
+    }
+    @media (min-width: 640px) { .studio-title-label { display: block; } }
+    .btn-done { min-height: 50px; padding: 0 16px; font-size: 16px; }
+
+    .reset-confirm {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      border: 3px solid #FCA5A5;
+      border-radius: 22px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(15,23,42,0.18);
+      z-index: 40;
+      font-family: var(--font-display);
+      font-size: 17px;
+    }
+
+    .canvas-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      touch-action: none;
+      background-image: radial-gradient(#DED6C6 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      transform-origin: center center;
+      background: #FFFFFF;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(30,41,59,0.16), 0 0 0 3px #FFFFFF;
+      touch-action: none;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .canvas-stage canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    #paintCanvas { z-index: 1; }
+    #lineCanvas { z-index: 2; pointer-events: none; }
+
+    #svgContainer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #FFFFFF;
+    }
+    #svgContainer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.92);
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 4px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+      z-index: 4;
+      backdrop-filter: blur(4px);
+    }
+    .zoom-btn {
+      font-family: var(--font-display);
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 16px;
+      min-width: 38px;
+      height: 36px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .zoom-btn:active { background: #E2E8F0; }
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 42px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .studio-dock {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-top: 3px solid #E5DDD0;
+      padding: 10px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .dock-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock-tools-row::-webkit-scrollbar { display: none; }
+
+    .tool-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .tool-pill {
+      font-family: var(--font-display);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 46px;
+      min-width: 48px;
+      padding: 0 12px;
+      border-radius: 15px;
+      background: #F1F5F9;
+      border: 2.5px solid #E2E8F0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #CBD5E1;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .tool-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 3px 0 var(--primary);
+    }
+    .tool-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #CBD5E1; }
+
+    .brush-sizes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F8FAFC;
+      padding: 4px 8px;
+      border-radius: 14px;
+      border: 2px solid #E2E8F0;
+    }
+    .size-dot-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+    }
+    .size-dot-btn.active { background: var(--primary-soft); border-color: var(--primary); }
+    .size-dot { display: block; border-radius: 50%; background: var(--ink); }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+    }
+    .palette-row::-webkit-scrollbar { display: none; }
+
+    .paint-swatch {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      border: 3px solid rgba(15,23,42,0.14);
+      box-shadow: 0 4px 0 rgba(15,23,42,0.16), inset 0 4px 0 rgba(255,255,255,0.28);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .paint-swatch.is-white { background: #FFFFFF; border-color: #CBD5E1; }
+    .paint-swatch.selected {
+      transform: translateY(-5px) scale(1.08);
+      border: 4px solid #1E293B;
+      box-shadow: 0 7px 0 rgba(15,23,42,0.22), inset 0 4px 0 rgba(255,255,255,0.35);
+    }
+    .paint-swatch.selected::after {
+      content: "✓";
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 20px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+    }
+    .paint-swatch.is-light.selected::after { color: #1E293B; text-shadow: none; }
+
+    .custom-color-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: conic-gradient(#EF4444, #F59E0B, #FACC15, #22C55E, #06B6D4, #3B82F6, #A855F7, #EF4444);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 4px 0 rgba(15,23,42,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .custom-color-wrap input[type="color"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    /* ---------- CONFETTI Y MODAL FINAL ---------- */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      backdrop-filter: blur(3px);
+    }
+
+    .done-card {
+      background: #FFFFFF;
+      border: 4px solid #FDE047;
+      border-radius: 30px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      animation: popIn 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .done-card h2 {
+      margin: 4px 0 10px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--primary-dark);
+    }
+    .done-preview {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 18px;
+      border: 3px solid #E2E8F0;
+      background: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .done-actions { display: flex; flex-direction: column; gap: 10px; }
+    .done-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ---------- PANEL DE PROPIETARIO ---------- */
+    .admin-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.68);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      backdrop-filter: blur(4px);
+    }
+
+    .admin-panel {
+      background: #FFFFFF;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 900px;
+      max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+      border: 2px solid #CBD5E1;
+    }
+
+    .admin-header {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .admin-header-info h2 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+    .admin-status-badge {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #FCD34D;
+    }
+
+    .admin-tabs {
+      display: flex;
+      background: #F1F5F9;
+      border-bottom: 2px solid #E2E8F0;
+      padding: 6px 10px 0;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .admin-tab {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 10px 14px;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .admin-tab.active {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      box-shadow: 0 -2px 0 var(--primary) inset;
+    }
+
+    .admin-body { padding: 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; flex: 1; font-size: 14px; }
+    .catalog-source-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .catalog-source-status { color: #475569; font-size: 13px; font-weight: 700; }
+    .admin-card {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .admin-model-row { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: start; }
+    .admin-thumb {
+      width: 78px;
+      height: 62px;
+      object-fit: contain;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .admin-field-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 600px) { .admin-field-grid { grid-template-columns: 1fr 1fr; } }
+
+    .admin-label { display: block; font-weight: 800; font-size: 12px; color: #475569; margin-bottom: 4px; }
+    .admin-input, .admin-select, .admin-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .admin-textarea { min-height: 90px; font-family: monospace; font-size: 12px; resize: vertical; }
+
+    .admin-palette-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    .admin-swatch-chip {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 2px solid #94A3B8;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .admin-swatch-chip input[type="color"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .admin-swatch-del {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: #EF4444;
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .admin-swatch-wrap { position: relative; display: inline-block; }
+
+    .admin-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .admin-small-btn {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .admin-small-btn.primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary-dark); }
+    .admin-small-btn.green { background: var(--green); color: #FFFFFF; border-color: var(--green-dark); }
+    .admin-small-btn.danger { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+
+    .admin-preview-box {
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 14px;
+      padding: 10px;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .admin-preview-stage { position: relative; max-width: 100%; max-height: 260px; background: #FFFFFF; border: 1px solid #E2E8F0; }
+    .admin-preview-stage canvas { display: block; max-width: 100%; max-height: 260px; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(22px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 15px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      z-index: 120;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      pointer-events: none;
+      animation: fadeToast 0.2s ease;
+    }
+    @keyframes fadeToast {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= SPLASH DE INICIO ================= -->
+  <div id="splashScreen" role="dialog" aria-label="Bienvenida a Pinta El Burrero">
+    <div class="splash-sun-badge" aria-hidden="true">☀️</div>
+    <h1 class="splash-title">Pinta El Burrero</h1>
+    <p class="splash-subtitle">Colorea los rincones de la playa</p>
+    <div class="splash-art-wrap" id="splashArtWrap"></div>
+    <button class="toy-btn splash-play-btn" id="splashStartBtn">🎨 ¡A pintar!</button>
+    <div class="splash-waves" aria-hidden="true"></div>
+  </div>
+
+  <!-- ================= HOME VIEW ================= -->
+  <main id="homeView">
+    <header class="home-banner">
+      <div class="banner-brand" id="secretBannerTrigger">
+        <div class="banner-sun" aria-hidden="true">☀️</div>
+        <div class="banner-text">
+          <h1 class="banner-title">Pinta El Burrero</h1>
+          <p class="banner-subtitle">¡Elige un paisaje y a pintar!</p>
+        </div>
+      </div>
+      <button class="toy-btn music-toggle" id="homeMusicBtn" aria-label="Activar o silenciar música">🔇</button>
+    </header>
+
+    <div class="pack-chips hidden" id="packChipsBar"></div>
+    <section class="gallery-grid" id="galleryGrid"></section>
+  </main>
+
+  <!-- ================= STUDIO VIEW ================= -->
+  <section id="studioView" class="hidden" aria-label="Estudio de pintura">
+    <div class="studio-topbar">
+      <div class="studio-topbar-left">
+        <button class="toy-btn btn-white btn-icon" id="backBtn" aria-label="Volver a los paisajes">⬅️</button>
+        <button class="toy-btn btn-white btn-icon" id="undoBtn" aria-label="Deshacer" disabled>↩️</button>
+        <button class="toy-btn btn-white btn-icon" id="resetBtn" aria-label="Empezar de nuevo">🗑️</button>
+        <span class="studio-title-label" id="studioTitleLabel"></span>
+      </div>
+      <div class="studio-topbar-right">
+        <button class="toy-btn music-toggle btn-icon" id="studioMusicBtn" style="width:48px;height:48px;" aria-label="Música">🔇</button>
+        <button class="toy-btn btn-green btn-done" id="doneBtn">⭐ ¡Listo!</button>
+      </div>
+    </div>
+
+    <div class="reset-confirm hidden" id="resetConfirm">
+      <span>¿Borrar todo?</span>
+      <button class="toy-btn btn-danger btn-icon" id="resetYesBtn" aria-label="Sí, borrar">✅</button>
+      <button class="toy-btn btn-white btn-icon" id="resetNoBtn" aria-label="No, seguir">❌</button>
+    </div>
+
+    <div class="canvas-viewport" id="canvasViewport">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="paintCanvas"></canvas>
+        <canvas id="lineCanvas"></canvas>
+        <div id="svgContainer" class="hidden"></div>
+      </div>
+
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomOutBtn" aria-label="Alejar">−</button>
+        <span class="zoom-label" id="zoomResetBtn">100%</span>
+        <button class="zoom-btn" id="zoomInBtn" aria-label="Acercar">+</button>
+      </div>
+    </div>
+
+    <div class="studio-dock">
+      <div class="dock-tools-row">
+        <div class="tool-group">
+          <button class="tool-pill active" id="toolFillBtn" data-tool="fill">🪣 Bote</button>
+          <button class="tool-pill" id="toolBrushBtn" data-tool="brush">🖌️ Pincel</button>
+          <button class="tool-pill" id="toolEraserBtn" data-tool="eraser">🧽 Goma</button>
+          <button class="tool-pill" id="toolPanBtn" data-tool="pan">✋ Mover</button>
+        </div>
+        <div class="brush-sizes hidden" id="brushSizesBar">
+          <button class="size-dot-btn" data-size="10" aria-label="Pincel fino"><span class="size-dot" style="width:9px;height:9px;"></span></button>
+          <button class="size-dot-btn active" data-size="22" aria-label="Pincel medio"><span class="size-dot" style="width:16px;height:16px;"></span></button>
+          <button class="size-dot-btn" data-size="38" aria-label="Pincel grueso"><span class="size-dot" style="width:24px;height:24px;"></span></button>
+        </div>
+      </div>
+
+      <div class="palette-row" id="paletteRow"></div>
+    </div>
+  </section>
+
+  <!-- ================= DONE MODAL ================= -->
+  <div class="modal-backdrop hidden" id="doneModal">
+    <div class="done-card">
+      <div style="font-size:40px;line-height:1;">🎉⭐🎨</div>
+      <h2>¡Qué obra de arte!</h2>
+      <img id="donePreviewImg" class="done-preview" alt="Tu dibujo terminado" />
+      <div class="done-actions">
+        <button class="toy-btn btn-green" id="downloadPngBtn" style="width:100%;font-size:18px;">💾 Guardar dibujo (PNG)</button>
+        <div class="done-actions-row">
+          <button class="toy-btn btn-white" id="keepPaintingBtn">🖌️ Seguir</button>
+          <button class="toy-btn btn-blue" id="backGalleryDoneBtn">🏠 Otros</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN PANEL ================= -->
+  <div class="admin-backdrop hidden" id="adminBackdrop">
+    <div class="admin-panel" role="dialog" aria-label="Panel de Propietario">
+      <div class="admin-header">
+        <div class="admin-header-info">
+          <h2>Panel de Propietario</h2>
+          <span class="admin-status-badge" id="adminStatusBadge">Modo local (sin nube configurada)</span>
+        </div>
+        <button class="toy-btn btn-white" id="closeAdminBtn" style="min-height:42px;padding:6px 12px;font-size:14px;">✕ Cerrar</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="catalog">🖼️ Catálogo (<span id="adminCountSpan">0</span>)</button>
+        <button class="admin-tab" data-tab="add">➕ Añadir Modelo</button>
+        <button class="admin-tab" data-tab="settings">⚙️ Ajustes y Copia</button>
+      </div>
+
+      <div class="admin-body">
+        <div id="adminTabCatalog"></div>
+
+        <div id="adminTabAdd" class="hidden">
+          <div class="admin-card">
+            <h3 style="margin:0 0 10px;font-family:var(--font-display);">Subir nuevo paisaje (.png / .jpg / .svg)</h3>
+            <div class="admin-field-grid">
+              <div>
+                <label class="admin-label">Título del paisaje</label>
+                <input class="admin-input" id="newModelTitle" placeholder="Ej: La Ermita o El Faro" />
+              </div>
+              <div>
+                <label class="admin-label">Municipio / Pack</label>
+                <input class="admin-input" id="newModelPack" value="El Burrero" placeholder="Ej: El Burrero, Ingenio, Arrecife" />
+              </div>
+              <div>
+                <label class="admin-label">Dificultad</label>
+                <select class="admin-select" id="newModelDiff">
+                  <option value="Fácil">Fácil (3–4 años)</option>
+                  <option value="Media" selected>Media (4–6 años)</option>
+                  <option value="Detallada">Detallada (6+ años)</option>
+                </select>
+              </div>
+              <div>
+                <label class="admin-label">Archivo de dibujo (.png, .jpg o .svg)</label>
+                <input class="admin-input" id="newModelFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/*" />
+              </div>
+            </div>
+
+            <div style="margin-top:10px;">
+              <label class="admin-label">O pega directamente código SVG (opcional)</label>
+              <textarea class="admin-textarea" id="newSvgPaste" placeholder="<svg viewBox='0 0 800 600'>...</svg>"></textarea>
+            </div>
+
+            <div id="thresholdControlWrap" class="hidden" style="margin-top:10px;">
+              <label class="admin-label">Limpieza de líneas (umbral): <span id="thresholdValLabel">185</span></label>
+              <input type="range" id="lineThresholdSlider" min="90" max="235" value="185" style="width:100%;" />
+              <div style="font-size:12px;color:#64748B;">Más alto = líneas más gruesas y cerradas (evita que se salga la pintura).</div>
+            </div>
+
+            <div class="admin-preview-box" id="adminPreviewBox">
+              <span style="color:#64748B;font-weight:700;">Sube una imagen o pega un SVG para previsualizarlo y probar a pintarlo aquí.</span>
+            </div>
+
+            <div style="margin-top:10px;">
+              <label class="admin-label">Paleta sugerida (puedes editarla tras añadirlo)</label>
+              <div class="admin-palette-editor" id="newPaletteEditor"></div>
+            </div>
+
+            <div class="admin-btn-row">
+              <button class="admin-small-btn" id="testFillColorBtn" type="button">🪣 Probar relleno azul en vista previa</button>
+              <button class="admin-small-btn green" id="saveNewModelBtn" type="button">💾 Añadir al catálogo</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="adminTabSettings" class="hidden">
+          <div class="admin-card">
+            <h3 style="margin:0 0 8px;font-family:var(--font-display);">📚 Catálogo activo</h3>
+            <div class="catalog-source-row">
+              <span class="catalog-source-status" id="catalogSourceStatus" role="status" aria-live="polite">Origen: cargando…</span>
+              <button class="admin-small-btn primary" id="reloadCatalogBtn" type="button">↻ Recargar catalog.json</button>
+            </div>
+            <p style="margin:8px 0 0;color:#64748B;font-size:12px;">Recargar el catálogo no borra los dibujos guardados en este dispositivo.</p>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin:0 0 10px;font-family:var(--font-display);">🎵 Música de fondo y sonidos</h3>
+            <div class="admin-field-grid">
+              <div>
+                <label class="admin-label">Melodía predeterminada</label>
+                <select class="admin-select" id="adminMelodySelect">
+                  <option value="brisa">Brisa de El Burrero (kalimba, guitarra y olas)</option>
+                  <option value="cajita">Cajita de Colores (piano fieltro y celesta)</option>
+                  <option value="olas">Nana de Mar y Olas (vals tranquilo con mar)</option>
+                </select>
+              </div>
+              <div>
+                <label class="admin-label">Volumen: <span id="adminVolVal">34%</span></label>
+                <input type="range" id="adminVolSlider" min="5" max="80" value="34" style="width:100%;margin-top:8px;" />
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-weight:700;font-size:13px;color:#334155;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="adminAutoMusicChk" checked /> Activar música al abrir el primer paisaje
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="adminSfxChk" checked /> Sonidos suaves de marimba al pintar
+              </label>
+            </div>
+            <div class="admin-btn-row">
+              <button class="admin-small-btn primary" id="adminPreviewMusicBtn">▶️ Probar / Pausar</button>
+              <button class="admin-small-btn green" id="adminSaveMusicBtn">💾 Guardar ajustes de audio</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin:0 0 8px;font-family:var(--font-display);">📦 Copia de seguridad y exportación (catalog.json)</h3>
+            <p style="margin:0 0 10px;color:#475569;font-size:13px;">
+              En modo local, los cambios se guardan en este navegador. Descarga el archivo JSON para conservar tu catálogo o cargarlo en otro dispositivo.
+            </p>
+            <div class="admin-btn-row">
+              <button class="admin-small-btn primary" id="exportJsonBtn">⬇️ Descargar catalog.json</button>
+              <button class="admin-small-btn" id="copyJsonBtn">📋 Copiar JSON</button>
+              <label class="admin-small-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+                ⬆️ Importar JSON
+                <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+              </label>
+              <button class="admin-small-btn danger" id="restoreDefaultsBtn">🗑️ Vaciar catálogo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+  <div class="toast hidden" id="toastEl"></div>
+
+  <script>
+    /* =====================================================================
+     * 1. ILUSTRACIÓN SVG HISTÓRICA DE PORTADA Y PAISAJES
+     * ===================================================================== */
+    const SPLASH_COVER_SVG = `
+      <svg viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="spSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="65%" stop-color="#BAE6FD" />
+            <stop offset="100%" stop-color="#FEF9C3" />
+          </linearGradient>
+          <linearGradient id="spSeaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0EA5E9" />
+            <stop offset="100%" stop-color="#0369A1" />
+          </linearGradient>
+          <linearGradient id="spSandGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FDE68A" />
+            <stop offset="100%" stop-color="#D97706" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1000" height="405" fill="url(#spSkyGrad)" stroke="none" />
+        <circle cx="845" cy="112" r="56" fill="#FACC15" stroke="#D97706" stroke-width="5" />
+        <path d="M90 120 Q130 95 170 115 Q215 95 250 120 Q268 145 235 156 L105 156 Q72 145 90 120 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3" />
+        <path d="M475 95 Q505 76 535 92 Q568 78 592 96 Q606 116 580 124 L485 124 Q460 116 475 95 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3" />
+        <!-- Molinos blancos al fondo -->
+        <polygon points="120,395 148,245 176,395" fill="#F8FAFC" />
+        <rect x="137" y="236" width="22" height="22" rx="5" fill="#E2E8F0" />
+        <path d="M148 247 L88 198 M148 247 L212 200 M148 247 L102 308 M148 247 L194 308" stroke="#1E293B" stroke-width="6" />
+        <polygon points="235,398 258,282 281,398" fill="#FEF9C3" />
+        <circle cx="258" cy="282" r="9" fill="#F59E0B" />
+        <path d="M258 282 L212 246 M258 282 L308 248 M258 282 L224 328 M258 282 L292 328" stroke="#1E293B" stroke-width="5" />
+        <!-- Casas costeras -->
+        <rect x="330" y="328" width="96" height="68" fill="#FFF7ED" />
+        <polygon points="322,328 378,288 434,328" fill="#F97316" />
+        <rect x="426" y="340" width="92" height="56" fill="#F0F9FF" />
+        <polygon points="418,340 472,306 526,340" fill="#0284C7" />
+        <!-- El Roque icónico -->
+        <path d="M585 408 Q645 220 735 198 Q835 215 885 408 Z" fill="#94A3B8" stroke="#1E293B" stroke-width="5" />
+        <path d="M645 340 Q725 280 820 335 L865 408 L605 408 Z" fill="#64748B" stroke="none" />
+        <path d="M665 268 L715 305 L675 352 M760 250 L795 292" fill="none" stroke="#334155" stroke-width="4" />
+        <!-- Mar -->
+        <rect x="0" y="395" width="1000" height="145" fill="url(#spSeaGrad)" />
+        <path d="M45 452 Q120 432 195 452 T345 452 M520 478 Q600 456 680 478 T840 478" fill="none" stroke="#BAE6FD" stroke-width="5" />
+        <!-- Muelle de madera a la izquierda -->
+        <rect x="75" y="452" width="28" height="118" rx="5" fill="#78350F" />
+        <rect x="165" y="452" width="28" height="118" rx="5" fill="#78350F" />
+        <rect x="255" y="452" width="28" height="118" rx="5" fill="#78350F" />
+        <rect x="42" y="432" width="275" height="28" rx="9" fill="#D97706" />
+        <!-- Arena dorada -->
+        <path d="M0 518 Q420 478 1000 532 L1000 720 L0 720 Z" fill="url(#spSandGrad)" stroke="#1E293B" stroke-width="5" />
+        <!-- Tres barcas coloridas -->
+        <path d="M120 578 L345 578 L312 642 L156 642 Z" fill="#EF4444" />
+        <path d="M180 578 L202 642 M268 578 L248 642" fill="none" stroke="#7F1D1D" stroke-width="4" />
+        <path d="M415 548 L655 548 L618 616 L450 616 Z" fill="#F97316" />
+        <path d="M488 548 L512 616 M582 548 L560 616" fill="none" stroke="#7C2D12" stroke-width="4" />
+        <path d="M705 596 L925 596 L892 658 L738 658 Z" fill="#2563EB" />
+        <path d="M772 596 L792 658 M858 596 L838 658" fill="none" stroke="#1E3A8A" stroke-width="4" />
+      </svg>
+    `;
+
+    const SVG_FRAME_ATTRS = `viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg" stroke="#1E293B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
+
+    const DEFAULT_CATALOG = {
+      packs: [{ id: "el_burrero", name: "El Burrero", location: "Ingenio, Gran Canaria" }],
+      settings: { melody: "brisa", volume: 0.34, musicEnabledDefault: true, sfxEnabled: true },
+      models: [
+        {
+          id: "burrero_roque_barcas",
+          packId: "el_burrero",
+          title: "El Roque y las Barcas",
+          difficulty: "Media",
+          description: "Las tres barcas de pesca en la arena con El Roque y el mar de fondo.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#38BDF8", "#0284C7", "#FDE68A", "#EF4444", "#F97316", "#2563EB", "#94A3B8", "#FACC15"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="400" fill="#E0F2FE" />
+              <circle cx="845" cy="115" r="56" fill="#FEF08A" />
+              <path d="M115 125 Q150 100 186 120 Q222 102 252 125 Q268 148 238 156 L125 156 Q96 148 115 125 Z" fill="#FFFFFF" />
+              <path d="M565 405 Q635 230 725 215 Q815 235 865 405 Z" fill="#CBD5E1" />
+              <path d="M645 275 L695 310 L658 355" fill="none" stroke="#475569" stroke-width="4" />
+              <rect x="0" y="395" width="1000" height="145" fill="#7DD3FC" />
+              <path d="M65 450 Q145 430 225 450 T385 450 M520 475 Q600 455 680 475 T840 475" fill="none" stroke="#FFFFFF" stroke-width="4.5" />
+              <path d="M0 515 Q420 475 1000 525 L1000 720 L0 720 Z" fill="#FDE68A" />
+              <path d="M110 565 L325 565 L292 628 L144 628 Z" fill="#FFFFFF" />
+              <path d="M170 565 L192 628 M255 565 L235 628" fill="none" />
+              <path d="M405 535 L635 535 L600 602 L440 602 Z" fill="#FFFFFF" />
+              <path d="M475 535 L498 602 M560 535 L540 602" fill="none" />
+              <path d="M695 588 L905 588 L872 648 L728 648 Z" fill="#FFFFFF" />
+              <path d="M758 588 L778 648 M840 588 L822 648" fill="none" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_playa",
+          packId: "el_burrero",
+          title: "La Playa del Burrero",
+          difficulty: "Detallada",
+          description: "Vista panorámica de la playa, el espigón, las casas costeras y los molinos.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#38BDF8", "#0369A1", "#FDE68A", "#E07A5F", "#FFFFFF", "#78350F", "#22C55E", "#FACC15"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="360" fill="#E0F2FE" />
+              <circle cx="140" cy="110" r="52" fill="#FEF08A" />
+              <!-- Casas costeras -->
+              <rect x="520" y="255" width="120" height="105" fill="#FFF7ED" />
+              <polygon points="510,255 580,205 650,255" fill="#FED7AA" />
+              <rect x="655" y="275" width="145" height="85" fill="#FFFFFF" />
+              <polygon points="645,275 728,228 810,275" fill="#BAE6FD" />
+              <rect x="815" y="290" width="120" height="70" fill="#FEF9C3" />
+              <!-- Molino -->
+              <polygon points="240,360 272,225 304,360" fill="#F8FAFC" />
+              <path d="M272 225 L205 180 M272 225 L340 185 M272 225 L220 275 M272 225 L322 275" fill="none" />
+              <!-- Mar y espigón -->
+              <rect x="0" y="360" width="1000" height="150" fill="#38BDF8" />
+              <polygon points="40,500 410,410 430,455 80,530" fill="#E2E8F0" />
+              <!-- Arena y sombrilla -->
+              <path d="M0 495 Q520 465 1000 520 L1000 720 L0 720 Z" fill="#FDE68A" />
+              <line x1="780" y1="650" x2="780" y2="540" />
+              <path d="M700 545 Q780 485 860 545 Z" fill="#FECACA" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_roque_bahia",
+          packId: "el_burrero",
+          title: "El Roque y la Bahía",
+          difficulty: "Fácil",
+          description: "El Roque junto al mar con una cometa de kitesurf volando al fondo.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#38BDF8", "#0284C7", "#FDE68A", "#F97316", "#EF4444", "#22C55E", "#64748B", "#FACC15"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="420" fill="#E0F2FE" />
+              <circle cx="155" cy="125" r="58" fill="#FEF08A" />
+              <!-- Cometa de kitesurf -->
+              <path d="M260 190 Q350 110 440 190 Q350 220 260 190 Z" fill="#FDBA74" />
+              <path d="M350 205 Q365 320 390 450" fill="none" stroke-dasharray="10 8" />
+              <!-- El Roque -->
+              <path d="M530 430 Q620 205 740 190 Q855 215 920 430 Z" fill="#CBD5E1" />
+              <!-- Bahía -->
+              <rect x="0" y="420" width="1000" height="170" fill="#7DD3FC" />
+              <path d="M80 495 Q175 470 270 495 T460 495 M540 535 Q635 510 730 535" fill="none" stroke="#FFFFFF" stroke-width="4" />
+              <!-- Orilla -->
+              <path d="M0 570 Q450 535 1000 595 L1000 720 L0 720 Z" fill="#FDE68A" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_molinos",
+          packId: "el_burrero",
+          title: "Los Molinos",
+          difficulty: "Fácil",
+          description: "Los molinos de viento junto a las olas y la montaña (sin cometa).",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#60A5FA", "#0284C7", "#FACC15", "#94A3B8", "#8B5A2B", "#84CC16", "#F97316", "#E2E8F0"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="430" fill="#E0F2FE" />
+              <circle cx="850" cy="115" r="54" fill="#FEF08A" />
+              <!-- Montaña -->
+              <path d="M460 430 Q640 270 840 315 Q935 340 1000 430 Z" fill="#BBF7D0" />
+              <!-- 4 Molinos de viento limpios (sin cometa) -->
+              <polygon points="110,490 140,260 170,490" fill="#F8FAFC" />
+              <circle cx="140" cy="260" r="10" fill="#FDE68A" />
+              <path d="M140 260 L75 205 M140 260 L210 205 M140 260 L85 320 M140 260 L195 320" fill="none" />
+
+              <polygon points="275,500 302,305 329,500" fill="#F8FAFC" />
+              <circle cx="302" cy="305" r="9" fill="#FDE68A" />
+              <path d="M302 305 L245 258 M302 305 L360 258 M302 305 L255 355 M302 305 L350 355" fill="none" />
+
+              <polygon points="435,505 458,340 481,505" fill="#F8FAFC" />
+              <circle cx="458" cy="340" r="8" fill="#FDE68A" />
+              <path d="M458 340 L410 300 M458 340 L508 300 M458 340 L418 385 M458 340 L498 385" fill="none" />
+
+              <polygon points="585,510 605,375 625,510" fill="#F8FAFC" />
+              <circle cx="605" cy="375" r="7" fill="#FDE68A" />
+              <path d="M605 375 L565 342 M605 375 L645 342 M605 375 L572 412 M605 375 L638 412" fill="none" />
+
+              <!-- Olas y costa -->
+              <rect x="0" y="485" width="1000" height="235" fill="#7DD3FC" />
+              <path d="M0 545 Q180 510 360 545 T720 545 T1000 545" fill="none" stroke="#FFFFFF" stroke-width="4" />
+              <path d="M0 625 Q220 590 440 625 T880 625 T1000 625" fill="none" stroke="#FDE68A" stroke-width="5" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_letras",
+          packId: "el_burrero",
+          title: "Letras de BURRERO",
+          difficulty: "Media",
+          description: "Las famosas letras en el paseo marítimo con el monumento y El Roque.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#0284C7", "#38BDF8", "#FACC15", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#D4A359"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="430" fill="#E0F2FE" />
+              <path d="M720 430 Q785 285 865 275 Q945 290 990 430 Z" fill="#CBD5E1" />
+              <rect x="0" y="430" width="1000" height="100" fill="#7DD3FC" />
+              <rect x="0" y="530" width="1000" height="190" fill="#FDE68A" />
+              <!-- Letras geométricas clicables -->
+              <rect x="45" y="340" width="110" height="195" rx="18" fill="#FEF08A" />
+              <rect x="172" y="340" width="110" height="195" rx="18" fill="#BAE6FD" />
+              <rect x="299" y="340" width="110" height="195" rx="18" fill="#FED7AA" />
+              <rect x="426" y="340" width="110" height="195" rx="18" fill="#BBF7D0" />
+              <rect x="553" y="340" width="110" height="195" rx="18" fill="#FECACA" />
+              <circle cx="735" cy="438" r="58" fill="#DDD6FE" />
+              <rect x="812" y="340" width="135" height="195" rx="18" fill="#FDE68A" />
+              <text x="100" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">B</text>
+              <text x="227" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">U</text>
+              <text x="354" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">R</text>
+              <text x="481" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">R</text>
+              <text x="608" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">E</text>
+              <text x="735" y="466" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="96" font-weight="700" fill="#1E293B" stroke="none">R</text>
+              <text x="880" y="462" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="112" font-weight="700" fill="#1E293B" stroke="none">O</text>
+            </svg>
+          `
+        },
+        {
+          id: "burrero_monumento",
+          packId: "el_burrero",
+          title: "El Monumento",
+          difficulty: "Fácil",
+          description: "La columna del paseo, las farolas, el banco y El Roque.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#38BDF8", "#FACC15", "#D6C5B3", "#7C3A2D", "#94A3B8", "#22C55E", "#0284C7", "#F97316"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="460" fill="#E0F2FE" />
+              <path d="M630 460 Q730 265 845 250 Q945 275 1000 460 Z" fill="#CBD5E1" />
+              <rect x="0" y="460" width="1000" height="260" fill="#F5EFE6" />
+              <!-- Columna -->
+              <rect x="430" y="130" width="140" height="430" rx="14" fill="#E2E8F0" />
+              <polygon points="405,130 500,55 595,130" fill="#FEF08A" />
+              <rect x="385" y="540" width="230" height="60" rx="12" fill="#CBD5E1" />
+              <!-- Farolas -->
+              <rect x="245" y="235" width="22" height="325" fill="#94A3B8" />
+              <circle cx="256" cy="215" r="32" fill="#FEF08A" />
+              <rect x="733" y="235" width="22" height="325" fill="#94A3B8" />
+              <circle cx="744" cy="215" r="32" fill="#FEF08A" />
+              <!-- Banco -->
+              <rect x="130" y="575" width="740" height="38" rx="10" fill="#FDE68A" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_muelle",
+          packId: "el_burrero",
+          title: "El Muelle",
+          difficulty: "Media",
+          description: "El paseo del muelle entre pilares, bancos de madera y el mar.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#60A5FA", "#0284C7", "#FACC15", "#B45309", "#D97706", "#78716C", "#9CA3AF", "#E2E8F0"],
+          visible: true,
+          assetData: `
+            <svg ${SVG_FRAME_ATTRS}>
+              <rect x="0" y="0" width="1000" height="330" fill="#E0F2FE" />
+              <circle cx="150" cy="110" r="52" fill="#FEF08A" />
+              <rect x="0" y="330" width="1000" height="220" fill="#38BDF8" />
+              <path d="M50 415 Q160 390 270 415 T490 415 T710 415 T950 415" fill="none" stroke="#FFFFFF" stroke-width="4" />
+              <!-- Pilares y pasarela -->
+              <rect x="115" y="370" width="52" height="295" rx="8" fill="#B45309" />
+              <rect x="330" y="370" width="52" height="295" rx="8" fill="#B45309" />
+              <rect x="618" y="370" width="52" height="295" rx="8" fill="#B45309" />
+              <rect x="833" y="370" width="52" height="295" rx="8" fill="#B45309" />
+              <polygon points="40,515 960,515 995,695 5,695" fill="#FDE68A" />
+              <rect x="180" y="575" width="230" height="45" rx="10" fill="#D97706" />
+              <rect x="590" y="575" width="230" height="45" rx="10" fill="#D97706" />
+            </svg>
+          `
+        },
+        {
+          id: "burrero_portada",
+          packId: "el_burrero",
+          title: "Portada El Burrero",
+          difficulty: "Fácil",
+          description: "Lámina especial de portada con todos los rincones de El Burrero.",
+          mode: "svg_zones",
+          width: 1000,
+          height: 720,
+          palette: ["#38BDF8", "#0284C7", "#FACC15", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#D4A359"],
+          visible: true,
+          assetData: SPLASH_COVER_SVG
+        }
+      ]
+    };
+
+    const REMOVED_DEFAULT_MODEL_IDS = new Set([
+      "burrero_roque_barcas",
+      "burrero_playa",
+      "burrero_roque_bahia",
+      "burrero_molinos",
+      "burrero_letras",
+      "burrero_monumento",
+      "burrero_muelle",
+      "burrero_portada"
+    ]);
+    DEFAULT_CATALOG.models = [
+      {
+        id: "nuevas_costa_molinos",
+        packId: "el_burrero",
+        title: "Costa y molinos eólicos",
+        difficulty: "Media",
+        description: "La costa de El Burrero con las olas y los molinos eólicos.",
+        mode: "png_flood",
+        width: 1000,
+        height: 563,
+        palette: ["#7DD3FC", "#0284C7", "#0F766E", "#FDE68A", "#78716C", "#F8FAFC", "#94A3B8", "#FACC15"],
+        visible: true,
+        assetData: "./assets/costa-molinos-eolicos.png"
+      },
+      {
+        id: "nuevas_barcas_playa",
+        packId: "el_burrero",
+        title: "Barcas en la playa",
+        difficulty: "Media",
+        description: "Barcas de pesca varadas en la arena junto al Roque.",
+        mode: "png_flood",
+        width: 1000,
+        height: 562,
+        palette: ["#BAE6FD", "#0EA5E9", "#F8FAFC", "#FDE68A", "#92400E", "#EF4444", "#2563EB", "#10B981"],
+        visible: true,
+        assetData: "./assets/barcas-en-la-playa.png"
+      },
+      {
+        id: "nuevas_costa_casas",
+        packId: "el_burrero",
+        title: "Casas junto al mar",
+        difficulty: "Detallada",
+        description: "Vista de la costa, la playa y las casas junto al mar.",
+        mode: "png_flood",
+        width: 1000,
+        height: 562,
+        palette: ["#7DD3FC", "#0284C7", "#FDE68A", "#F8FAFC", "#F97316", "#FB7185", "#22C55E", "#D6D3D1"],
+        visible: true,
+        assetData: "./assets/costa-casas-y-playa.png"
+      },
+      {
+        id: "nuevas_roque_bahia",
+        packId: "el_burrero",
+        title: "El Roque y la bahía",
+        difficulty: "Fácil",
+        description: "El Roque y la orilla de la bahía de El Burrero.",
+        mode: "png_flood",
+        width: 1000,
+        height: 562,
+        palette: ["#BAE6FD", "#0284C7", "#F8FAFC", "#FDE68A", "#64748B", "#78716C", "#F97316", "#FACC15"],
+        visible: true,
+        assetData: "./assets/el-roque-y-la-bahia.png"
+      },
+      {
+        id: "nuevas_letras_burrero",
+        packId: "el_burrero",
+        title: "Letras de El Burrero",
+        difficulty: "Media",
+        description: "Las letras de BURRERO en el paseo marítimo.",
+        mode: "png_flood",
+        width: 1000,
+        height: 667,
+        palette: ["#38BDF8", "#0284C7", "#FACC15", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#FB7185"],
+        visible: true,
+        assetData: "./assets/letras-del-burrero.png"
+      },
+      {
+        id: "nuevas_paseo_maritimo",
+        packId: "el_burrero",
+        title: "Paseo marítimo",
+        difficulty: "Fácil",
+        description: "Farolas y paseo junto al mar.",
+        mode: "png_flood",
+        width: 750,
+        height: 1000,
+        palette: ["#BAE6FD", "#0284C7", "#D6D3D1", "#94A3B8", "#64748B", "#F8FAFC", "#FACC15", "#22C55E"],
+        visible: true,
+        assetData: "./assets/paseo-maritimo.png"
+      },
+      {
+        id: "nuevas_paseo_esculturas",
+        packId: "el_burrero",
+        title: "Paseo entre esculturas",
+        difficulty: "Detallada",
+        description: "Perspectiva del paseo flanqueado por esculturas y farolas.",
+        mode: "png_flood",
+        width: 1000,
+        height: 667,
+        palette: ["#7DD3FC", "#0284C7", "#D6D3D1", "#A8A29E", "#F97316", "#2563EB", "#22C55E", "#FACC15"],
+        visible: true,
+        assetData: "./assets/paseo-entre-esculturas.png"
+      },
+      {
+        id: "nuevas_portada_burrero",
+        packId: "el_burrero",
+        title: "Portada: Pinta El Burrero",
+        difficulty: "Detallada",
+        description: "Una lámina panorámica con distintos rincones de El Burrero.",
+        mode: "png_flood",
+        width: 1000,
+        height: 750,
+        palette: ["#38BDF8", "#0284C7", "#FDE68A", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#D6D3D1"],
+        visible: true,
+        assetData: "./assets/portada-pinta-el-burrero.png"
+      }
+    ];
+    const PREVIOUS_SUBMITTED_IMAGE_PALETTE = ["#38BDF8", "#0284C7", "#FACC15", "#22C55E", "#F97316", "#A855F7"];
+    DEFAULT_CATALOG.userImagesVersion = 3;
+
+    const EXTRA_COLORS = ["#FACC15", "#FB7185", "#A855F7", "#F97316", "#22C55E", "#64748B"];
+    const STORAGE_KEY_CATALOG = "pinta_burrero_catalog_v5";
+    const STORAGE_KEY_PROGRESS_PREFIX = "pinta_burrero_prog_";
+    const STORAGE_KEY_SETTINGS = "pinta_burrero_settings_v2";
+    const MAX_CATALOG_MODEL_PIXELS = 4000000;
+    const SVG_ALLOWED_ELEMENTS = new Set([
+      "svg", "g", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line",
+      "text", "tspan", "defs", "lineargradient", "radialgradient", "stop", "clippath"
+    ]);
+    const SVG_ALLOWED_ATTRIBUTES = new Set([
+      "id", "xmlns", "viewbox", "preserveaspectratio", "x", "y", "x1", "x2", "y1", "y2",
+      "cx", "cy", "r", "rx", "ry", "width", "height", "d", "points", "fill", "stroke",
+      "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "stroke-dashoffset",
+      "fill-rule", "opacity", "fill-opacity", "stroke-opacity", "transform", "offset", "stop-color",
+      "stop-opacity", "gradientunits", "gradienttransform", "clip-path", "text-anchor", "font-family",
+      "font-size", "font-weight", "dominant-baseline", "dx", "dy", "style"
+    ]);
+    const SVG_ALLOWED_STYLE_PROPERTIES = new Set([
+      "fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule",
+      "opacity", "fill-opacity", "stroke-opacity", "font-family", "font-size", "font-weight",
+      "text-anchor", "dominant-baseline"
+    ]);
+
+    let catalogSource = "embedded";
+    let catalogReloadInProgress = false;
+    let catalog = loadCatalog();
+    let appSettings = Object.assign(
+      { melody: "brisa", volume: 0.34, musicEnabledDefault: true, sfxEnabled: true },
+      catalog.settings || {},
+      safeGetJson(STORAGE_KEY_SETTINGS, {})
+    );
+
+    let activePackFilter = "all";
+    let currentModel = null;
+    let activeTool = "fill"; // "fill" | "brush" | "eraser" | "pan"
+    let activeColor = "#38BDF8";
+    let brushSize = 22;
+    let undoStack = [];
+    const MAX_UNDO = 6;
+    const LINE_BARRIER_ALPHA = 32;
+
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let stageBaseW = 800;
+    let stageBaseH = 600;
+
+    let barrierMask = null;
+    let isPaintingStroke = false;
+    let lastStrokePt = null;
+    let pendingTapStart = null;
+    let activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let panStartCenter = null;
+    let panStartOffset = null;
+    let gestureWasPinch = false;
+
+    /* =====================================================================
+     * 2. UTILIDADES
+     * ===================================================================== */
+    function safeGetJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    let storageWarningShown = false;
+    function safeSetItem(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        const quotaExceeded = e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014);
+        console.warn("No se pudo guardar en localStorage.", e);
+        if (!storageWarningShown) {
+          storageWarningShown = true;
+          showToast(quotaExceeded
+            ? "Almacenamiento lleno: exporta tu catálogo o dibujo."
+            : "No se pudo guardar en este dispositivo.");
+        }
+        return false;
+      }
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function isPlainObject(value) {
+      return value !== null && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function isSafeRasterAsset(source) {
+      if (source.length > 30000000) return false;
+      if (/^\s*data:/i.test(source)) return /^data:image\/(?:png|jpeg|webp);base64,/i.test(source);
+      if (source.startsWith("//")) return false;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(source)) {
+        try {
+          const parsed = new URL(source);
+          return (parsed.protocol === "http:" || parsed.protocol === "https:")
+            && parsed.origin === location.origin;
+        } catch (e) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function sanitizeSvgStyle(styleText) {
+      return String(styleText).split(";").map(declaration => {
+        const separator = declaration.indexOf(":");
+        if (separator < 1) return "";
+        const property = declaration.slice(0, separator).trim().toLowerCase();
+        const value = declaration.slice(separator + 1).trim();
+        if (!SVG_ALLOWED_STYLE_PROPERTIES.has(property) || !value || value.length > 200) return "";
+        if (/[<>]|url\s*\(|expression\s*\(|javascript:|@import/i.test(value)) return "";
+        return property + ":" + value;
+      }).filter(Boolean).join(";");
+    }
+
+    function sanitizeSvgMarkup(markup, fallbackWidth, fallbackHeight) {
+      if (typeof markup !== "string" || markup.length > 2000000 || /<!DOCTYPE|<!ENTITY/i.test(markup)) {
+        throw new Error("SVG vacío o demasiado grande.");
+      }
+      const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
+      if (parsed.getElementsByTagName("parsererror").length) throw new Error("SVG mal formado.");
+      const root = parsed.documentElement;
+      if (!root || root.localName.toLowerCase() !== "svg"
+        || (root.namespaceURI && root.namespaceURI !== "http://www.w3.org/2000/svg")) {
+        throw new Error("El documento no contiene un SVG válido.");
+      }
+
+      function cleanAttributes(element) {
+        Array.from(element.attributes).forEach(attribute => {
+          const name = attribute.name.toLowerCase();
+          if (!SVG_ALLOWED_ATTRIBUTES.has(name)) {
+            element.removeAttribute(attribute.name);
+            return;
+          }
+          if (name === "style") {
+            const style = sanitizeSvgStyle(attribute.value);
+            if (style) element.setAttribute("style", style);
+            else element.removeAttribute("style");
+            return;
+          }
+          const value = attribute.value.trim();
+          const localReference = /^url\(\s*["']?#[-\w:.]+\s*["']?\s*\)$/i.test(value);
+          if (value.length > 20000
+            || /[<>]|javascript:|vbscript:|data:|@import|expression\s*\(/i.test(value)
+            || (/url\s*\(/i.test(value) && !localReference)) {
+            element.removeAttribute(attribute.name);
+          }
+        });
+      }
+
+      function cleanElement(element) {
+        cleanAttributes(element);
+        Array.from(element.children).forEach(child => {
+          const tagName = child.localName.toLowerCase();
+          if (!SVG_ALLOWED_ELEMENTS.has(tagName)
+            || (child.namespaceURI && child.namespaceURI !== "http://www.w3.org/2000/svg")) {
+            child.remove();
+            return;
+          }
+          cleanElement(child);
+        });
+      }
+
+      cleanElement(root);
+      let viewBox = root.getAttribute("viewBox");
+      if (!viewBox) {
+        const width = Number.isFinite(fallbackWidth) ? fallbackWidth : 1000;
+        const height = Number.isFinite(fallbackHeight) ? fallbackHeight : 720;
+        viewBox = "0 0 " + width + " " + height;
+        root.setAttribute("viewBox", viewBox);
+      }
+      const viewBoxValues = viewBox.trim().split(/[\s,]+/).map(Number);
+      if (viewBoxValues.length !== 4 || viewBoxValues.some(value => !Number.isFinite(value))
+        || viewBoxValues[2] <= 0 || viewBoxValues[3] <= 0 || viewBoxValues[2] > 8192
+        || viewBoxValues[3] > 8192 || viewBoxValues[2] * viewBoxValues[3] > MAX_CATALOG_MODEL_PIXELS) {
+        throw new Error("viewBox del SVG inválido.");
+      }
+      if (!root.querySelector("path, rect, circle, ellipse, polygon")) {
+        throw new Error("El SVG no contiene formas para pintar.");
+      }
+      root.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      return new XMLSerializer().serializeToString(root);
+    }
+
+    function validateCatalog(input) {
+      if (!isPlainObject(input) || !Array.isArray(input.packs) || !Array.isArray(input.models)
+        || input.packs.length > 100 || input.models.length > 200) {
+        throw new Error("El catálogo debe incluir arrays packs y models.");
+      }
+      const result = JSON.parse(JSON.stringify(input));
+      result.settings = result.settings === undefined ? {} : result.settings;
+      if (!isPlainObject(result.settings)) throw new Error("settings debe ser un objeto.");
+      if (result.settings.melody !== undefined
+        && !["brisa", "cajita", "olas"].includes(result.settings.melody)) {
+        throw new Error("Melodía no reconocida.");
+      }
+      if (result.settings.volume !== undefined
+        && (typeof result.settings.volume !== "number" || !Number.isFinite(result.settings.volume)
+          || result.settings.volume < 0 || result.settings.volume > 1)) {
+        throw new Error("El volumen debe ser un número entre 0 y 1.");
+      }
+      ["musicEnabledDefault", "sfxEnabled"].forEach(key => {
+        if (result.settings[key] !== undefined && typeof result.settings[key] !== "boolean") {
+          throw new Error("Ajuste inválido: " + key);
+        }
+      });
+
+      const packIds = new Set();
+      result.packs.forEach(pack => {
+        if (!isPlainObject(pack) || typeof pack.id !== "string" || !pack.id.trim() || pack.id.length > 120
+          || typeof pack.name !== "string" || !pack.name.trim() || pack.name.length > 200 || packIds.has(pack.id)) {
+          throw new Error("Pack inválido o duplicado.");
+        }
+        packIds.add(pack.id);
+      });
+
+      const modelIds = new Set();
+      result.models.forEach(model => {
+        if (!isPlainObject(model) || typeof model.id !== "string" || !model.id.trim()
+          || model.id.length > 120 || modelIds.has(model.id)
+          || typeof model.title !== "string" || !model.title.trim() || model.title.length > 200) {
+          throw new Error("Modelo inválido o duplicado.");
+        }
+        modelIds.add(model.id);
+        if (!packIds.has(model.packId)) throw new Error("El pack del modelo no existe.");
+        if (model.mode !== "png_flood" && model.mode !== "svg_zones") {
+          throw new Error("Modo de pintura no reconocido.");
+        }
+        if (!Number.isInteger(model.width) || !Number.isInteger(model.height)
+          || model.width < 1 || model.height < 1 || model.width > 8192 || model.height > 8192
+          || model.width * model.height > MAX_CATALOG_MODEL_PIXELS) {
+          throw new Error("Dimensiones del modelo inválidas o demasiado grandes.");
+        }
+        if (!Array.isArray(model.palette) || model.palette.length > 128
+          || model.palette.some(color => typeof color !== "string" || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color))) {
+          throw new Error("La paleta contiene colores inválidos.");
+        }
+        if (model.visible !== undefined && typeof model.visible !== "boolean") {
+          throw new Error("visible debe ser true o false.");
+        }
+        model.visible = model.visible !== false;
+        model.description = typeof model.description === "string" ? model.description.slice(0, 1000) : "";
+        model.difficulty = typeof model.difficulty === "string" ? model.difficulty : "Media";
+        if (typeof model.assetData !== "string" || !model.assetData.trim()) {
+          throw new Error("Falta assetData en un modelo.");
+        }
+        if (model.mode === "svg_zones") {
+          model.assetData = sanitizeSvgMarkup(model.assetData, model.width, model.height);
+        } else if (!isSafeRasterAsset(model.assetData)) {
+          throw new Error("La imagen del modelo debe ser una URL segura o una imagen PNG, JPEG o WebP.");
+        }
+      });
+      return result;
+    }
+
+    function loadCatalog() {
+      const stored = safeGetJson(STORAGE_KEY_CATALOG, null);
+      if (stored) {
+        try {
+          const saved = validateCatalog(stored);
+          const keptModels = saved.models.filter(model => !REMOVED_DEFAULT_MODEL_IDS.has(model.id));
+          let changed = keptModels.length !== saved.models.length;
+          saved.models = keptModels;
+          const savedVersion = Number(saved.userImagesVersion) || 0;
+          if (savedVersion < 1) {
+            const savedIds = new Set(saved.models.map(model => model.id));
+            saved.models.push(...DEFAULT_CATALOG.models.filter(model => !savedIds.has(model.id)));
+            changed = true;
+          }
+          if (savedVersion < 2) {
+            saved.models.forEach(model => {
+              const updatedModel = DEFAULT_CATALOG.models.find(defaultModel => defaultModel.id === model.id);
+              const hasPreviousPalette = Array.isArray(model.palette)
+                && model.palette.length === PREVIOUS_SUBMITTED_IMAGE_PALETTE.length
+                && PREVIOUS_SUBMITTED_IMAGE_PALETTE.every((color, index) => model.palette[index] === color);
+              if (updatedModel && hasPreviousPalette) model.palette = [...updatedModel.palette];
+            });
+            saved.userImagesVersion = 2;
+            changed = true;
+          }
+          if (savedVersion < 3) {
+            const costaModel = saved.models.find(model => model.id === "nuevas_costa_molinos");
+            const currentCostaModel = DEFAULT_CATALOG.models.find(model => model.id === "nuevas_costa_molinos");
+            if (costaModel && currentCostaModel && costaModel.assetData === "./assets/costa-molinos-eolicos.jpeg") {
+              costaModel.assetData = currentCostaModel.assetData;
+              costaModel.width = currentCostaModel.width;
+              costaModel.height = currentCostaModel.height;
+              changed = true;
+            }
+            saved.userImagesVersion = DEFAULT_CATALOG.userImagesVersion;
+            changed = true;
+          }
+          const validatedSaved = validateCatalog(saved);
+          if (changed) safeSetItem(STORAGE_KEY_CATALOG, JSON.stringify(validatedSaved));
+          catalogSource = "local";
+          return validatedSaved;
+        } catch (e) {
+          console.warn("El catálogo local no es válido; se usará el catálogo embebido.", e);
+        }
+      }
+      catalogSource = "embedded";
+      return validateCatalog(DEFAULT_CATALOG);
+    }
+    function persistCatalog() {
+      const saved = safeSetItem(STORAGE_KEY_CATALOG, JSON.stringify(catalog));
+      if (saved) {
+        catalogSource = "local";
+        updateCatalogSourceStatus();
+      }
+      return saved;
+    }
+
+    function updateCatalogSourceStatus() {
+      const status = document.getElementById("catalogSourceStatus");
+      if (!status) return;
+      const labels = {
+        external: "Origen: catalog.json externo",
+        local: "Origen: localStorage",
+        embedded: "Origen: catálogo embebido"
+      };
+      status.textContent = labels[catalogSource] || labels.embedded;
+    }
+
+    function applyCatalogSettings() {
+      const previousMelody = appSettings.melody;
+      Object.assign(
+        appSettings,
+        { melody: "brisa", volume: 0.34, musicEnabledDefault: true, sfxEnabled: true },
+        catalog.settings || {},
+        safeGetJson(STORAGE_KEY_SETTINGS, {})
+      );
+      if (AudioEngine.isPlaying()) {
+        if (appSettings.melody !== previousMelody) AudioEngine.startMusic(true);
+        else AudioEngine.setVolume(appSettings.volume);
+      }
+    }
+
+    async function reloadExternalCatalog(notifyUser) {
+      if (catalogReloadInProgress) return;
+      catalogReloadInProgress = true;
+      const button = document.getElementById("reloadCatalogBtn");
+      if (button) { button.disabled = true; button.textContent = "Cargando…"; }
+      try {
+        if (location.protocol === "file:") throw new Error("file:// no permite cargar catalog.json con fetch.");
+        const response = await fetch("./catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const externalCatalog = validateCatalog(await response.json());
+        if (!Number.isInteger(externalCatalog.userImagesVersion)) {
+          externalCatalog.userImagesVersion = DEFAULT_CATALOG.userImagesVersion;
+        }
+        catalog = externalCatalog;
+        catalogSource = "external";
+        applyCatalogSettings();
+        renderHome();
+        if (!document.getElementById("adminBackdrop").classList.contains("hidden")) renderAdminCatalog();
+        updateCatalogSourceStatus();
+        if (notifyUser) showToast("Catálogo externo actualizado; los dibujos se conservan.");
+      } catch (e) {
+        catalog = loadCatalog();
+        applyCatalogSettings();
+        renderHome();
+        if (!document.getElementById("adminBackdrop").classList.contains("hidden")) renderAdminCatalog();
+        updateCatalogSourceStatus();
+        console.info("No se pudo usar catalog.json; se aplicó el fallback disponible.", e);
+        if (notifyUser) {
+          const source = catalogSource === "local" ? "localStorage" : "el catálogo embebido";
+          showToast("No se pudo cargar catalog.json; usando " + source + ".");
+        }
+      } finally {
+        catalogReloadInProgress = false;
+        if (button) { button.disabled = false; button.textContent = "↻ Recargar catalog.json"; }
+      }
+    }
+    function hexToRgb(hex) {
+      const clean = (hex || "#38BDF8").replace("#", "").trim();
+      const full = clean.length === 3
+        ? clean.split("").map(c => c + c).join("")
+        : clean.padEnd(6, "0").slice(0, 6);
+      const n = parseInt(full, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function isLightHex(hex) {
+      const [r, g, b] = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 195;
+    }
+    function slugify(str) {
+      return (str || "pack")
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "") || "pack";
+    }
+    function escAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+    function getProgressKey(modelId) {
+      return STORAGE_KEY_PROGRESS_PREFIX + modelId;
+    }
+
+    /* =====================================================================
+     * 3. MOTOR DE AUDIO WEB AUDIO API
+     * ===================================================================== */
+    const AudioEngine = (() => {
+      const TRACKS = {
+        brisa: {
+          name: "Brisa de El Burrero",
+          bpm: 76,
+          stepsPerBar: 8,
+          pent: [65, 67, 69, 72, 74, 77, 79],
+          waves: true,
+          waveLevel: 0.042,
+          leadVoice: "kalimba",
+          arpVoice: "pluck",
+          bars: [
+            { bass: 41, chord: [53, 57, 60, 67], arp: [53, 60, 64, 67, 60, 57, 64, 60], mel: [[69, 3], null, null, [72, 2], null, [74, 2], [72, 2], null] },
+            { bass: 40, chord: [52, 55, 60, 62], arp: [52, 55, 60, 62, 60, 55, 60, 55], mel: [[67, 3], null, null, [69, 2], [72, 2], null, [67, 3], null] },
+            { bass: 38, chord: [53, 57, 60, 62], arp: [50, 57, 60, 62, 60, 57, 60, 57], mel: [[65, 3], null, [69, 2], null, [72, 2], null, [69, 2], [67, 2]] },
+            { bass: 45, chord: [52, 55, 57, 60], arp: [52, 57, 60, 64, 60, 57, 55, 57], mel: [[69, 4], null, null, null, [67, 2], null, [64, 3], null] }
+          ]
+        },
+        cajita: {
+          name: "Cajita de Colores",
+          bpm: 86,
+          stepsPerBar: 8,
+          pent: [60, 62, 64, 67, 69, 72, 74],
+          waves: false,
+          waveLevel: 0,
+          leadVoice: "felt",
+          arpVoice: "celesta",
+          bars: [
+            { bass: 36, chord: [52, 55, 60, 62], arp: [60, null, 67, null, 64, null, 67, null], mel: [[64, 2], null, [67, 2], [71, 2], [72, 3], null, [67, 2], null] },
+            { bass: 45, chord: [52, 55, 57, 60], arp: [57, null, 64, null, 60, null, 64, null], mel: [[69, 3], null, [67, 2], null, [64, 3], null, [62, 2], null] },
+            { bass: 38, chord: [53, 57, 60, 62], arp: [53, null, 60, null, 57, null, 60, null], mel: [[65, 2], null, [69, 2], null, [72, 2], null, [69, 2], [67, 2]] },
+            { bass: 43, chord: [53, 55, 57, 62], arp: [55, null, 62, null, 59, null, 62, null], mel: [[67, 3], null, null, [69, 2], [67, 3], null, [62, 2], null] }
+          ]
+        },
+        olas: {
+          name: "Nana de Mar y Olas",
+          bpm: 64,
+          stepsPerBar: 6,
+          pent: [62, 64, 67, 69, 71, 74, 76],
+          waves: true,
+          waveLevel: 0.055,
+          leadVoice: "kalimba",
+          arpVoice: "felt",
+          bars: [
+            { bass: 43, chord: [50, 54, 55, 59], arp: [55, null, 59, 62, null, 59], mel: [[71, 3], null, [69, 2], [67, 3], null, null] },
+            { bass: 40, chord: [52, 55, 59, 62], arp: [52, null, 55, 59, null, 55], mel: [[67, 2], null, [71, 2], [74, 3], null, null] },
+            { bass: 36, chord: [48, 52, 55, 62], arp: [48, null, 55, 60, null, 55], mel: [[72, 3], null, [69, 2], [67, 3], null, null] },
+            { bass: 38, chord: [50, 54, 57, 62], arp: [50, null, 57, 62, null, 57], mel: [[69, 4], null, null, null, [66, 2], null] }
+          ]
+        }
+      };
+
+      let ctx = null, masterGain = null, musicGain = null, sfxGain = null, dryBus = null, reverbSend = null, delaySend = null;
+      let waveNode = null, waveGain = null, waveLfo = null;
+      let isMusicOn = false, userMuted = false, schedulerTimer = null, nextNoteTime = 0, currentStep = 0, currentBar = 0;
+      let activeTrackId = "brisa", popScaleIdx = 0, activeStopFade = null;
+
+      function midiToHz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+      function createWarmReverbBuffer(audioCtx, durationSec = 2.2) {
+        const sr = audioCtx.sampleRate;
+        const length = Math.floor(sr * durationSec);
+        const buffer = audioCtx.createBuffer(2, length, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buffer.getChannelData(ch);
+          let lp = 0, lp2 = 0;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            const fadeIn = Math.min(1, i / (sr * 0.02));
+            const decay = Math.pow(1 - t, 2.8);
+            const white = Math.random() * 2 - 1;
+            lp = lp + 0.19 * (white - lp);
+            lp2 = lp2 + 0.24 * (lp - lp2);
+            data[i] = lp2 * fadeIn * decay * 1.8;
+          }
+        }
+        return buffer;
+      }
+
+      function ensureContext() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            ctx = new AC();
+
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -16;
+            comp.knee.value = 26;
+            comp.ratio.value = 3.5;
+            comp.connect(ctx.destination);
+
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 1;
+            masterGain.connect(comp);
+
+            musicGain = ctx.createGain();
+            musicGain.gain.value = 0.0001;
+            const warmth = ctx.createBiquadFilter();
+            warmth.type = "lowpass";
+            warmth.frequency.value = 2700;
+            musicGain.connect(warmth);
+            warmth.connect(masterGain);
+
+            sfxGain = ctx.createGain();
+            sfxGain.gain.value = 0.42;
+            sfxGain.connect(masterGain);
+
+            dryBus = ctx.createGain();
+            dryBus.gain.value = 0.78;
+            dryBus.connect(musicGain);
+
+            reverbSend = ctx.createGain();
+            reverbSend.gain.value = 0.42;
+            const convolver = ctx.createConvolver();
+            convolver.buffer = createWarmReverbBuffer(ctx, 2.2);
+            reverbSend.connect(convolver);
+            convolver.connect(musicGain);
+
+            delaySend = ctx.createGain();
+            delaySend.gain.value = 0.15;
+            const delayNode = ctx.createDelay(1.0);
+            delayNode.delayTime.value = 0.39;
+            const delayFb = ctx.createGain();
+            delayFb.gain.value = 0.22;
+            delaySend.connect(delayNode);
+            delayNode.connect(delayFb);
+            delayFb.connect(delayNode);
+            delayNode.connect(musicGain);
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function routeVoice(node, revAmt = 0.38, delAmt = 0.12, targetBus = null) {
+        node.connect(targetBus || dryBus);
+        if (!targetBus) {
+          if (revAmt > 0 && reverbSend) {
+            const rs = ctx.createGain();
+            rs.gain.value = revAmt;
+            node.connect(rs);
+            rs.connect(reverbSend);
+          }
+          if (delAmt > 0 && delaySend) {
+            const ds = ctx.createGain();
+            ds.gain.value = delAmt;
+            node.connect(ds);
+            ds.connect(delaySend);
+          }
+        }
+      }
+
+      function playKalimba(midi, time, dur, vel, dest) {
+        const f = midiToHz(midi);
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, time);
+        out.gain.linearRampToValueAtTime(vel, time + 0.006);
+        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.45, dur));
+
+        const osc1 = ctx.createOscillator();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(f, time);
+        osc1.connect(out);
+
+        const osc2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(f * 2, time);
+        g2.gain.setValueAtTime(0.11, time);
+        g2.gain.exponentialRampToValueAtTime(0.0001, time + Math.min(0.45, dur * 0.4));
+        osc2.connect(g2);
+        g2.connect(out);
+
+        routeVoice(out, 0.52, 0.22, dest);
+        const end = time + Math.max(0.5, dur) + 0.06;
+        osc1.start(time); osc1.stop(end);
+        osc2.start(time); osc2.stop(end);
+      }
+
+      function playFeltPiano(midi, time, dur, vel) {
+        const f = midiToHz(midi);
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.min(2000, f * 4.2), time);
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, time);
+        out.gain.linearRampToValueAtTime(vel, time + 0.015);
+        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.7, dur));
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, time);
+        osc.connect(filter);
+        filter.connect(out);
+        routeVoice(out, 0.5, 0.14);
+        osc.start(time); osc.stop(time + Math.max(0.75, dur) + 0.08);
+      }
+
+      function playNylonPluck(midi, time, dur, vel) {
+        const f = midiToHz(midi);
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, time);
+        out.gain.linearRampToValueAtTime(vel, time + 0.008);
+        out.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.38, dur));
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, time);
+        osc.connect(out);
+        routeVoice(out, 0.42, 0.15);
+        osc.start(time); osc.stop(time + Math.max(0.42, dur) + 0.05);
+      }
+
+      function playCelesta(midi, time, dur, vel) {
+        playKalimba(midi + 12, time, dur, vel * 0.65);
+      }
+
+      function playWarmPad(midis, time, dur, vel) {
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, time);
+        out.gain.linearRampToValueAtTime(vel, time + Math.min(0.8, dur * 0.3));
+        out.gain.linearRampToValueAtTime(0.0001, time + dur + 0.3);
+        routeVoice(out, 0.6, 0);
+        midis.forEach((m, i) => {
+          const osc = ctx.createOscillator();
+          osc.type = i % 2 === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(midiToHz(m), time);
+          osc.connect(out);
+          osc.start(time); osc.stop(time + dur + 0.38);
+        });
+      }
+
+      function playBass(midi, time, dur, vel) {
+        const out = ctx.createGain();
+        out.gain.setValueAtTime(0.0001, time);
+        out.gain.linearRampToValueAtTime(vel, time + 0.025);
+        out.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.15);
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(midiToHz(midi), time);
+        osc.connect(out);
+        routeVoice(out, 0.18, 0);
+        osc.start(time); osc.stop(time + dur + 0.22);
+      }
+
+      function startWaves(level = 0.042) {
+        stopWaves();
+        if (!ctx || level <= 0) return;
+        try {
+          const len = ctx.sampleRate * 4;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2) * 1.45;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const lp = ctx.createBiquadFilter();
+          lp.type = "lowpass"; lp.frequency.value = 420;
+          waveGain = ctx.createGain();
+          waveGain.gain.value = level * 0.55;
+          waveLfo = ctx.createOscillator();
+          waveLfo.type = "sine"; waveLfo.frequency.value = 0.11;
+          const lfoGain = ctx.createGain();
+          lfoGain.gain.value = level * 0.45;
+          waveLfo.connect(lfoGain);
+          lfoGain.connect(waveGain.gain);
+          src.connect(lp); lp.connect(waveGain); waveGain.connect(musicGain);
+          src.start(); waveLfo.start();
+          waveNode = src;
+        } catch (e) {}
+      }
+
+      function stopWaves() {
+        try {
+          if (waveNode) { waveNode.stop(); waveNode.disconnect(); waveNode = null; }
+          if (waveLfo) { waveLfo.stop(); waveLfo.disconnect(); waveLfo = null; }
+          waveGain = null;
+        } catch (e) {}
+      }
+
+      function scheduleStep(track, stepDur, barIdx, stepIdx, when) {
+        const bar = track.bars[barIdx % track.bars.length];
+        const barDur = stepDur * track.stepsPerBar;
+        if (stepIdx === 0) {
+          playWarmPad(bar.chord, when, barDur, 0.12);
+          playBass(bar.bass, when, barDur * 0.9, 0.22);
+        }
+        const arpMidi = bar.arp[stepIdx];
+        if (arpMidi !== null && arpMidi !== undefined) {
+          if (track.arpVoice === "celesta") playCelesta(arpMidi, when, stepDur * 2.5, 0.09);
+          else if (track.arpVoice === "felt") playFeltPiano(arpMidi, when, stepDur * 2.5, 0.09);
+          else playNylonPluck(arpMidi, when, stepDur * 2.5, 0.1);
+        }
+        const melItem = bar.mel[stepIdx];
+        if (melItem) {
+          const [midi, beats] = melItem;
+          const dur = Math.max(0.6, beats * stepDur * 1.3);
+          if (track.leadVoice === "felt") playFeltPiano(midi, when, dur, 0.18);
+          else playKalimba(midi, when, dur, 0.2);
+        }
+      }
+
+      function schedulerTick() {
+        if (!isMusicOn || !ctx || document.hidden || ctx.state !== "running") return;
+        const track = TRACKS[activeTrackId] || TRACKS.brisa;
+        const stepDur = (60 / track.bpm) * 0.5;
+        while (nextNoteTime < ctx.currentTime + 0.18) {
+          scheduleStep(track, stepDur, currentBar, currentStep, nextNoteTime);
+          nextNoteTime += stepDur;
+          currentStep++;
+          if (currentStep >= track.stepsPerBar) {
+            currentStep = 0;
+            currentBar = (currentBar + 1) % track.bars.length;
+          }
+        }
+      }
+
+      function handleVisibilityChange() {
+        if (document.hidden) {
+          clearInterval(schedulerTimer);
+          schedulerTimer = null;
+          if (ctx && ctx.state === "running") ctx.suspend().catch(error => console.warn("No se pudo suspender el audio.", error));
+          return;
+        }
+        if (!isMusicOn || !ctx) return;
+        ctx.resume().then(() => {
+          if (!isMusicOn || document.hidden || !ctx) return;
+          nextNoteTime = ctx.currentTime + 0.06;
+          clearInterval(schedulerTimer);
+          schedulerTimer = setInterval(schedulerTick, 40);
+          schedulerTick();
+        }).catch(error => console.warn("No se pudo reanudar el audio.", error));
+      }
+
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+
+      function updateButtons() {
+        [document.getElementById("homeMusicBtn"), document.getElementById("studioMusicBtn")].forEach(btn => {
+          if (!btn) return;
+          btn.textContent = isMusicOn ? "🎵" : "🔇";
+          btn.classList.toggle("is-playing", isMusicOn);
+        });
+      }
+
+      function getTargetVol() { return Math.max(0.05, Math.min(0.85, Number(appSettings.volume) || 0.34)); }
+      function setVolume(v) {
+        appSettings.volume = Math.max(0.05, Math.min(0.85, Number(v) || 0.34));
+        if (musicGain && ctx && isMusicOn) {
+          musicGain.gain.setTargetAtTime(appSettings.volume, ctx.currentTime, 0.06);
+        }
+      }
+
+      function startMusic(resetPos = false) {
+        clearTimeout(activeStopFade);
+        if (!ensureContext()) return;
+        const nextId = TRACKS[appSettings.melody] ? appSettings.melody : "brisa";
+        if (resetPos || nextId !== activeTrackId) { currentBar = 0; currentStep = 0; }
+        activeTrackId = nextId;
+        isMusicOn = true;
+        userMuted = false;
+        musicGain.gain.cancelScheduledValues(ctx.currentTime);
+        musicGain.gain.setValueAtTime(Math.max(0.0001, musicGain.gain.value), ctx.currentTime);
+        musicGain.gain.linearRampToValueAtTime(getTargetVol(), ctx.currentTime + 0.4);
+        const track = TRACKS[activeTrackId];
+        if (track.waves) startWaves(track.waveLevel || 0.042); else stopWaves();
+        nextNoteTime = ctx.currentTime + 0.06;
+        clearInterval(schedulerTimer);
+        schedulerTimer = setInterval(schedulerTick, 40);
+        schedulerTick();
+        updateButtons();
+      }
+
+      function stopMusic(manual = true) {
+        if (manual) userMuted = true;
+        isMusicOn = false;
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+        if (musicGain && ctx) {
+          musicGain.gain.cancelScheduledValues(ctx.currentTime);
+          musicGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.24);
+        }
+        clearTimeout(activeStopFade);
+        activeStopFade = setTimeout(() => { if (!isMusicOn) stopWaves(); }, 280);
+        updateButtons();
+      }
+
+      function toggleMusic() { if (isMusicOn) stopMusic(true); else startMusic(false); }
+      function autoStartIfEnabled() {
+        if (appSettings.musicEnabledDefault !== false && !userMuted && !isMusicOn) startMusic(false);
+        else ensureContext();
+      }
+
+      function dispose() {
+        stopMusic(false);
+        clearInterval(schedulerTimer);
+        clearTimeout(activeStopFade);
+        schedulerTimer = null;
+        activeStopFade = null;
+        stopWaves();
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+        const closingContext = ctx;
+        ctx = null;
+        masterGain = musicGain = sfxGain = dryBus = reverbSend = delaySend = null;
+        if (closingContext && closingContext.state !== "closed") {
+          closingContext.close().catch(error => console.warn("No se pudo cerrar AudioContext.", error));
+        }
+      }
+
+      function restore() {
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+      }
+
+      function sfxPop() {
+        if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        try {
+          const track = TRACKS[appSettings.melody] || TRACKS.brisa;
+          const midi = track.pent[popScaleIdx % track.pent.length];
+          popScaleIdx++;
+          playKalimba(midi, ctx.currentTime + 0.005, 0.4, 0.22, sfxGain);
+        } catch (e) {}
+      }
+
+      function sfxUndo() {
+        if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        try {
+          const t = ctx.currentTime + 0.005;
+          playKalimba(67, t, 0.22, 0.16, sfxGain);
+          playKalimba(62, t + 0.075, 0.28, 0.14, sfxGain);
+        } catch (e) {}
+      }
+
+      function sfxFanfare() {
+        if (appSettings.sfxEnabled === false || !ensureContext()) return;
+        try {
+          const t = ctx.currentTime + 0.01;
+          [65, 69, 72, 76, 77, 81].forEach((m, i) => playKalimba(m, t + i * 0.085, 1.3, 0.19, sfxGain));
+        } catch (e) {}
+      }
+
+      return { toggleMusic, startMusic, stopMusic, autoStartIfEnabled, setVolume, sfxPop, sfxUndo, sfxFanfare, isPlaying: () => isMusicOn, ensureContext, dispose, restore };
+    })();
+
+    /* =====================================================================
+     * 4. GALERÍA PRINCIPAL
+     * ===================================================================== */
+    function getVisibleModels() { return catalog.models.filter(m => m.visible !== false); }
+
+    function renderHome() {
+      const visibleModels = getVisibleModels();
+      const packIdsUsed = [...new Set(visibleModels.map(m => m.packId))];
+      const packBar = document.getElementById("packChipsBar");
+
+      if (packIdsUsed.length > 1) {
+        packBar.classList.remove("hidden");
+        packBar.innerHTML = "";
+        const allChip = document.createElement("button");
+        allChip.className = "pack-chip" + (activePackFilter === "all" ? " active" : "");
+        allChip.textContent = "🌍 Todos";
+        allChip.addEventListener("click", () => { activePackFilter = "all"; renderHome(); });
+        packBar.appendChild(allChip);
+
+        packIdsUsed.forEach(pid => {
+          const pObj = (catalog.packs || []).find(p => p.id === pid) || { id: pid, name: pid };
+          const chip = document.createElement("button");
+          chip.className = "pack-chip" + (activePackFilter === pid ? " active" : "");
+          chip.textContent = "📍 " + pObj.name;
+          chip.addEventListener("click", () => { activePackFilter = pid; renderHome(); });
+          packBar.appendChild(chip);
+        });
+      } else {
+        packBar.classList.add("hidden");
+        activePackFilter = "all";
+      }
+
+      const filtered = activePackFilter === "all" ? visibleModels : visibleModels.filter(m => m.packId === activePackFilter);
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Aún no hay paisajes aquí.</div>';
+        return;
+      }
+
+      filtered.forEach(model => {
+        const card = document.createElement("button");
+        card.className = "landscape-card";
+        card.setAttribute("aria-label", "Pintar " + model.title);
+
+        const thumb = document.createElement("div");
+        thumb.className = "card-thumb";
+
+        const savedProg = safeGetJson(getProgressKey(model.id), null);
+        if (savedProg && savedProg.thumb) {
+          const img = document.createElement("img");
+          img.src = savedProg.thumb;
+          img.alt = model.title;
+          thumb.appendChild(img);
+        } else if (model.mode === "svg_zones") {
+          thumb.innerHTML = model.assetData;
+        } else {
+          const img = document.createElement("img");
+          img.src = model.assetData;
+          img.alt = model.title;
+          thumb.appendChild(img);
+        }
+
+        if (savedProg) {
+          const badge = document.createElement("div");
+          badge.className = "card-done-badge";
+          badge.textContent = savedProg.completed ? "★" : "●";
+          thumb.appendChild(badge);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const titleEl = document.createElement("div");
+        titleEl.className = "card-title";
+        titleEl.textContent = model.title;
+
+        const row = document.createElement("div");
+        row.className = "card-badge-row";
+        const diffSlug = slugify(model.difficulty || "media");
+        const pill = document.createElement("span");
+        pill.className = "diff-pill diff-" + (diffSlug === "facil" ? "facil" : diffSlug === "detallada" ? "detallada" : "media");
+        pill.textContent = model.difficulty || "Media";
+        row.appendChild(pill);
+
+        const dots = document.createElement("span");
+        dots.className = "palette-dots";
+        (model.palette || []).slice(0, 4).forEach(col => {
+          const d = document.createElement("span");
+          d.style.background = col;
+          dots.appendChild(d);
+        });
+        row.appendChild(dots);
+
+        meta.appendChild(titleEl);
+        meta.appendChild(row);
+        card.appendChild(thumb);
+        card.appendChild(meta);
+
+        card.addEventListener("click", () => {
+          AudioEngine.autoStartIfEnabled();
+          openStudio(model);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+     * 5. ESTUDIO DE PINTURA (SVG ZONAS + PNG FLOOD-FILL)
+     * ===================================================================== */
+    const homeView = document.getElementById("homeView");
+    const studioView = document.getElementById("studioView");
+    const canvasViewport = document.getElementById("canvasViewport");
+    const canvasStage = document.getElementById("canvasStage");
+    const paintCanvas = document.getElementById("paintCanvas");
+    const lineCanvas = document.getElementById("lineCanvas");
+    const svgContainer = document.getElementById("svgContainer");
+    const pCtx = paintCanvas.getContext("2d", { willReadFrequently: true });
+    const lCtx = lineCanvas.getContext("2d");
+
+    function fitStageToViewport() {
+      if (!currentModel) return;
+      const vw = Math.max(200, canvasViewport.clientWidth - 20);
+      const vh = Math.max(200, canvasViewport.clientHeight - 20);
+      const mw = currentModel.width || 1000;
+      const mh = currentModel.height || 720;
+      const scale = Math.min(vw / mw, vh / mh);
+      stageBaseW = Math.floor(mw * scale);
+      stageBaseH = Math.floor(mh * scale);
+      canvasStage.style.width = stageBaseW + "px";
+      canvasStage.style.height = stageBaseH + "px";
+      applyTransform();
+    }
+
+    function applyTransform() {
+      canvasStage.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+      document.getElementById("zoomResetBtn").textContent = Math.round(zoom * 100) + "%";
+    }
+
+    function setZoom(nextZoom) {
+      zoom = Math.max(1, Math.min(4, nextZoom));
+      if (zoom === 1) { panX = 0; panY = 0; }
+      applyTransform();
+    }
+
+    window.addEventListener("resize", () => {
+      if (!studioView.classList.contains("hidden")) fitStageToViewport();
+    });
+
+    function buildPaletteUI(model) {
+      const row = document.getElementById("paletteRow");
+      row.innerHTML = "";
+      const colors = [];
+      (model.palette || []).forEach(c => { if (!colors.includes(c.toUpperCase())) colors.push(c.toUpperCase()); });
+      EXTRA_COLORS.forEach(c => { if (!colors.includes(c.toUpperCase()) && colors.length < 13) colors.push(c.toUpperCase()); });
+      if (!colors.includes("#FFFFFF")) colors.push("#FFFFFF");
+      activeColor = colors[0] || "#38BDF8";
+
+      colors.forEach(hex => {
+        const btn = document.createElement("button");
+        btn.className = "paint-swatch"
+          + (hex === "#FFFFFF" ? " is-white" : "")
+          + (isLightHex(hex) ? " is-light" : "")
+          + (hex === activeColor ? " selected" : "");
+        btn.style.background = hex;
+        btn.setAttribute("aria-label", "Color " + hex);
+        btn.addEventListener("click", () => {
+          AudioEngine.sfxPop();
+          activeColor = hex;
+          if (activeTool === "eraser" || activeTool === "pan") setTool("fill");
+          highlightActiveSwatch(btn);
+        });
+        row.appendChild(btn);
+      });
+
+      const wrap = document.createElement("label");
+      wrap.className = "custom-color-wrap";
+      wrap.title = "Otro color";
+      wrap.innerHTML = '🌈<input type="color" id="customColorInput" value="' + activeColor + '" aria-label="Elegir cualquier color" />';
+      wrap.querySelector("input").addEventListener("input", (e) => {
+        activeColor = e.target.value.toUpperCase();
+        if (activeTool === "eraser" || activeTool === "pan") setTool("fill");
+        highlightActiveSwatch(null);
+      });
+      row.appendChild(wrap);
+    }
+
+    function highlightActiveSwatch(targetBtn) {
+      document.querySelectorAll("#paletteRow .paint-swatch").forEach(b => b.classList.remove("selected"));
+      if (targetBtn) targetBtn.classList.add("selected");
+    }
+
+    function setTool(tool) {
+      activeTool = tool;
+      document.querySelectorAll("[data-tool]").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === tool));
+      document.getElementById("brushSizesBar").classList.toggle("hidden", tool !== "brush" && tool !== "eraser");
+      canvasStage.style.cursor = tool === "pan" ? "grab" : tool === "brush" ? "crosshair" : "pointer";
+    }
+
+    function pushUndo() {
+      if (!currentModel) return;
+      if (currentModel.mode === "svg_zones") {
+        const svg = svgContainer.querySelector("svg");
+        if (svg) undoStack.push(svg.outerHTML);
+      } else {
+        try { undoStack.push(pCtx.getImageData(0, 0, paintCanvas.width, paintCanvas.height)); } catch (e) {}
+      }
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      document.getElementById("undoBtn").disabled = undoStack.length === 0;
+    }
+
+    function performUndo() {
+      if (!undoStack.length) return;
+      AudioEngine.sfxUndo();
+      const prev = undoStack.pop();
+      if (currentModel.mode === "svg_zones") {
+        svgContainer.innerHTML = prev;
+        wireSvgElements();
+      } else {
+        pCtx.putImageData(prev, 0, 0);
+      }
+      document.getElementById("undoBtn").disabled = undoStack.length === 0;
+      scheduleAutoSave(false);
+    }
+
+    function openStudio(model) {
+      currentModel = model;
+      undoStack = [];
+      zoom = 1; panX = 0; panY = 0;
+      document.getElementById("undoBtn").disabled = true;
+      document.getElementById("resetConfirm").classList.add("hidden");
+      document.getElementById("studioTitleLabel").textContent = model.title;
+
+      homeView.classList.add("hidden");
+      studioView.classList.remove("hidden");
+
+      buildPaletteUI(model);
+      setTool("fill");
+
+      if (model.mode === "svg_zones") {
+        paintCanvas.classList.add("hidden");
+        lineCanvas.classList.add("hidden");
+        svgContainer.classList.remove("hidden");
+        document.getElementById("toolBrushBtn").classList.add("hidden");
+        loadSvgModel(model);
+      } else {
+        svgContainer.classList.add("hidden");
+        paintCanvas.classList.remove("hidden");
+        lineCanvas.classList.remove("hidden");
+        document.getElementById("toolBrushBtn").classList.remove("hidden");
+        loadPngModel(model);
+      }
+    }
+
+    function loadSvgModel(model) {
+      const saved = safeGetJson(getProgressKey(model.id), null);
+      let svgMarkup = model.assetData;
+      if (saved && saved.svgData) {
+        try { svgMarkup = sanitizeSvgMarkup(saved.svgData, model.width, model.height); }
+        catch (e) { showToast("El progreso SVG no es válido; se cargará el dibujo original."); }
+      }
+      svgContainer.innerHTML = svgMarkup;
+      const svg = svgContainer.querySelector("svg");
+      if (svg) {
+        const vb = svg.getAttribute("viewBox");
+        if (vb) {
+          const parts = vb.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+            currentModel.width = parts[2];
+            currentModel.height = parts[3];
+          }
+        }
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      }
+      wireSvgElements();
+      fitStageToViewport();
+    }
+
+    function wireSvgElements() {
+      const svg = svgContainer.querySelector("svg");
+      if (!svg) return;
+      svg.querySelectorAll("path, circle, ellipse, rect, polygon").forEach(el => {
+        el.style.cursor = "pointer";
+        el.onclick = (e) => {
+          if (activeTool === "pan" || gestureWasPinch) return;
+          e.stopPropagation();
+          const fillCol = activeTool === "eraser" ? "#FFFFFF" : activeColor;
+          pushUndo();
+          el.setAttribute("fill", fillCol);
+          el.style.fill = fillCol;
+          AudioEngine.sfxPop();
+          scheduleAutoSave(false);
+        };
+      });
+    }
+
+    function loadPngModel(model) {
+      const targetId = model.id;
+      const img = new Image();
+      img.onload = () => {
+        if (!currentModel || currentModel.id !== targetId) return;
+        const w = model.width || img.naturalWidth || 1000;
+        const h = model.height || img.naturalHeight || 720;
+        paintCanvas.width = w; paintCanvas.height = h;
+        lineCanvas.width = w; lineCanvas.height = h;
+        pCtx.imageSmoothingEnabled = true;
+        pCtx.imageSmoothingQuality = "high";
+        lCtx.imageSmoothingEnabled = true;
+        lCtx.imageSmoothingQuality = "high";
+        pCtx.fillStyle = "#FFFFFF";
+        pCtx.fillRect(0, 0, w, h);
+        lCtx.clearRect(0, 0, w, h);
+        lCtx.drawImage(img, 0, 0, w, h);
+        const lineData = lCtx.getImageData(0, 0, w, h).data;
+        barrierMask = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          const a = lineData[i * 4 + 3];
+          barrierMask[i] = a >= LINE_BARRIER_ALPHA ? 1 : 0;
+        }
+        const saved = safeGetJson(getProgressKey(model.id), null);
+        if (saved && saved.paintData) {
+          const pImg = new Image();
+          pImg.onload = () => {
+            if (currentModel && currentModel.id === targetId) {
+              pCtx.imageSmoothingEnabled = true;
+              pCtx.imageSmoothingQuality = "high";
+              pCtx.drawImage(pImg, 0, 0, w, h);
+            }
+          };
+          pImg.src = saved.paintData;
+        }
+        fitStageToViewport();
+      };
+      img.onerror = () => {
+        if (currentModel && currentModel.id === targetId) {
+          showToast("No se pudo cargar la imagen de " + model.title + ".");
+        }
+      };
+      img.src = model.assetData;
+    }
+
+    function floodFillAt(startX, startY, targetHex, ctxObj, mask, w, h) {
+      let sx = Math.max(0, Math.min(w - 1, Math.floor(startX)));
+      let sy = Math.max(0, Math.min(h - 1, Math.floor(startY)));
+      if (mask[sy * w + sx] === 1) return false;
+      const [fr, fg, fb] = hexToRgb(targetHex);
+      const imgData = ctxObj.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const p0 = (sy * w + sx) * 4;
+      const sr = d[p0], sg = d[p0 + 1], sb = d[p0 + 2];
+      if (sr === fr && sg === fg && sb === fb) return false;
+      const visited = new Uint8Array(w * h);
+      const stack = [sx, sy];
+      let filled = 0;
+      while (stack.length > 0) {
+        const y = stack.pop();
+        let x = stack.pop();
+        let idx = y * w + x;
+        if (visited[idx] || mask[idx] === 1) continue;
+        while (x > 0 && !visited[idx - 1] && mask[idx - 1] !== 1) { x--; idx--; }
+        let upOpen = false, dnOpen = false;
+        while (x < w && !visited[idx] && mask[idx] !== 1) {
+          visited[idx] = 1;
+          const p = idx * 4;
+          d[p] = fr; d[p + 1] = fg; d[p + 2] = fb; d[p + 3] = 255;
+          filled++;
+          if (y > 0) {
+            const pass = !visited[idx - w] && mask[idx - w] !== 1;
+            if (!upOpen && pass) { stack.push(x, y - 1); upOpen = true; }
+            else if (upOpen && !pass) upOpen = false;
+          }
+          if (y < h - 1) {
+            const pass = !visited[idx + w] && mask[idx + w] !== 1;
+            if (!dnOpen && pass) { stack.push(x, y + 1); dnOpen = true; }
+            else if (dnOpen && !pass) dnOpen = false;
+          }
+          x++; idx++;
+        }
+      }
+      if (!filled) return false;
+      ctxObj.putImageData(imgData, 0, 0);
+      return true;
+    }
+
+    function clientToCanvasPoint(clientX, clientY) {
+      const rect = canvasStage.getBoundingClientRect();
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
+      return { x: nx * paintCanvas.width, y: ny * paintCanvas.height, inside: nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1 };
+    }
+
+    function drawBrushSegment(from, to) {
+      const col = activeTool === "eraser" ? "#FFFFFF" : activeColor;
+      pCtx.save();
+      pCtx.strokeStyle = col;
+      pCtx.lineCap = "round";
+      pCtx.lineJoin = "round";
+      pCtx.lineWidth = brushSize;
+      pCtx.beginPath();
+      pCtx.moveTo(from.x, from.y);
+      pCtx.lineTo(to.x, to.y);
+      pCtx.stroke();
+      pCtx.restore();
+    }
+
+    canvasViewport.addEventListener("pointerdown", (e) => {
+      if (!currentModel) return;
+      if (currentModel.mode !== "svg_zones" || activeTool === "pan") {
+        try { canvasViewport.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        gestureWasPinch = true;
+        isPaintingStroke = false;
+        pendingTapStart = null;
+        const pts = [...activePointers.values()];
+        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        pinchStartZoom = zoom;
+        panStartCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        panStartOffset = { x: panX, y: panY };
+        return;
+      }
+
+      if (activePointers.size === 1) {
+        gestureWasPinch = false;
+        if (activeTool === "pan") {
+          panStartCenter = { x: e.clientX, y: e.clientY };
+          panStartOffset = { x: panX, y: panY };
+          return;
+        }
+        if (currentModel.mode === "svg_zones") return;
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+        if (!pt.inside) return;
+        if (activeTool === "fill") {
+          pendingTapStart = { clientX: e.clientX, clientY: e.clientY, x: pt.x, y: pt.y };
+        } else if (activeTool === "brush" || activeTool === "eraser") {
+          pushUndo();
+          isPaintingStroke = true;
+          lastStrokePt = pt;
+          drawBrushSegment(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+        }
+      }
+    });
+
+    canvasViewport.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        zoom = Math.max(1, Math.min(4, pinchStartZoom * (dist / pinchStartDist)));
+        if (zoom === 1) { panX = 0; panY = 0; }
+        else { panX = panStartOffset.x + (center.x - panStartCenter.x); panY = panStartOffset.y + (center.y - panStartCenter.y); }
+        applyTransform();
+        return;
+      }
+      if (activeTool === "pan" && panStartCenter) {
+        panX = panStartOffset.x + (e.clientX - panStartCenter.x);
+        panY = panStartOffset.y + (e.clientY - panStartCenter.y);
+        applyTransform();
+        return;
+      }
+      if (isPaintingStroke && lastStrokePt && currentModel && currentModel.mode !== "svg_zones") {
+        const pt = clientToCanvasPoint(e.clientX, e.clientY);
+        drawBrushSegment(lastStrokePt, pt);
+        lastStrokePt = pt;
+      }
+    });
+
+    function finishPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (pendingTapStart && !gestureWasPinch && currentModel && currentModel.mode !== "svg_zones") {
+        const dist = Math.hypot(e.clientX - pendingTapStart.clientX, e.clientY - pendingTapStart.clientY);
+        if (dist < 12 && barrierMask) {
+          pushUndo();
+          const ok = floodFillAt(pendingTapStart.x, pendingTapStart.y, activeTool === "eraser" ? "#FFFFFF" : activeColor, pCtx, barrierMask, paintCanvas.width, paintCanvas.height);
+          if (ok) { AudioEngine.sfxPop(); scheduleAutoSave(false); }
+          else { undoStack.pop(); document.getElementById("undoBtn").disabled = undoStack.length === 0; }
+        }
+      }
+      pendingTapStart = null;
+      if (isPaintingStroke) { isPaintingStroke = false; lastStrokePt = null; AudioEngine.sfxPop(); scheduleAutoSave(false); }
+      if (activePointers.size === 0) {
+        panStartCenter = null;
+        clearTimeout(gestureResetTimer);
+        gestureResetTimer = setTimeout(() => { gestureWasPinch = false; }, 60);
+      }
+    }
+
+    canvasViewport.addEventListener("pointerup", finishPointer);
+    canvasViewport.addEventListener("pointercancel", finishPointer);
+
+    const activeSvgObjectUrls = new Set();
+    function renderCompositeDataUrl(maxWidth, callback) {
+      const model = currentModel;
+      if (!model) return;
+      if (model.mode === "svg_zones") {
+        const svg = svgContainer.querySelector("svg");
+        if (!svg) return;
+        const xml = new XMLSerializer().serializeToString(svg);
+        const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        activeSvgObjectUrls.add(url);
+        const img = new Image();
+        img.onload = () => {
+          activeSvgObjectUrls.delete(url);
+          const w = model.width || 1000;
+          const h = model.height || 720;
+          const s = Math.min(1, maxWidth / w);
+          const out = document.createElement("canvas");
+          out.width = Math.round(w * s); out.height = Math.round(h * s);
+          const ctx = out.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, out.width, out.height);
+          ctx.drawImage(img, 0, 0, out.width, out.height);
+          URL.revokeObjectURL(url);
+          callback(out.toDataURL("image/png"));
+        };
+        img.onerror = () => {
+          activeSvgObjectUrls.delete(url);
+          URL.revokeObjectURL(url);
+          showToast("No se pudo generar la vista previa SVG.");
+        };
+        img.src = url;
+        return;
+      }
+      const w = paintCanvas.width, h = paintCanvas.height;
+      const s = Math.min(1, maxWidth / w);
+      const out = document.createElement("canvas");
+      out.width = Math.round(w * s); out.height = Math.round(h * s);
+      const ctx = out.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(paintCanvas, 0, 0, out.width, out.height);
+      ctx.drawImage(lineCanvas, 0, 0, out.width, out.height);
+      callback(out.toDataURL("image/png"));
+    }
+
+    let autoSaveTimer = null;
+    let gestureResetTimer = null;
+    function scheduleAutoSave(markCompleted) {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => saveCurrentProgress(markCompleted), 220);
+    }
+
+    function saveCurrentProgress(markCompleted) {
+      if (!currentModel) return;
+      const model = currentModel;
+      const progressKey = getProgressKey(model.id);
+      const currentSvg = model.mode === "svg_zones" ? svgContainer.querySelector("svg") : null;
+      const svgData = currentSvg ? currentSvg.outerHTML : null;
+      const paintData = model.mode === "png_flood" ? paintCanvas.toDataURL("image/png") : null;
+      const existing = safeGetJson(progressKey, {});
+      const progress = model.mode === "svg_zones"
+        ? { svgData, thumb: existing.thumb || "", completed: Boolean(markCompleted || existing.completed), ts: Date.now() }
+        : { paintData, thumb: existing.thumb || "", completed: Boolean(markCompleted || existing.completed), ts: Date.now() };
+      safeSetItem(progressKey, JSON.stringify(progress));
+      renderCompositeDataUrl(360, (thumbUrl) => {
+        if (thumbUrl) {
+          progress.thumb = thumbUrl;
+          safeSetItem(progressKey, JSON.stringify(progress));
+        }
+      });
+    }
+
+    function resetCanvasNow() {
+      if (!currentModel) return;
+      pushUndo();
+      if (currentModel.mode === "svg_zones") { svgContainer.innerHTML = currentModel.assetData; wireSvgElements(); }
+      else { pCtx.fillStyle = "#FFFFFF"; pCtx.fillRect(0, 0, paintCanvas.width, paintCanvas.height); }
+      try { localStorage.removeItem(getProgressKey(currentModel.id)); } catch (e) {}
+      document.getElementById("resetConfirm").classList.add("hidden");
+      AudioEngine.sfxUndo();
+    }
+
+    function closeStudio() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      saveCurrentProgress(false);
+      studioView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+      currentModel = null;
+      renderHome();
+    }
+
+    let confettiFrame = null;
+    function launchConfetti() {
+      if (confettiFrame !== null) cancelAnimationFrame(confettiFrame);
+      const c = document.getElementById("confettiCanvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const colors = ["#38BDF8", "#FACC15", "#10B981", "#F97316", "#FB7185", "#A855F7"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 6, vy: 3.5 + Math.random() * 4.5,
+        size: 7 + Math.random() * 8, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (++frames < 150) confettiFrame = requestAnimationFrame(tick);
+        else { confettiFrame = null; ctx.clearRect(0, 0, c.width, c.height); }
+      }
+      confettiFrame = requestAnimationFrame(tick);
+    }
+
+    /* =====================================================================
+     * 6. BOTONES Y PANEL DE PROPIETARIO
+     * ===================================================================== */
+    document.getElementById("homeMusicBtn").addEventListener("click", () => AudioEngine.toggleMusic());
+    document.getElementById("studioMusicBtn").addEventListener("click", () => AudioEngine.toggleMusic());
+    document.getElementById("backBtn").addEventListener("click", closeStudio);
+    document.getElementById("undoBtn").addEventListener("click", performUndo);
+    document.getElementById("resetBtn").addEventListener("click", () => document.getElementById("resetConfirm").classList.toggle("hidden"));
+    document.getElementById("resetYesBtn").addEventListener("click", resetCanvasNow);
+    document.getElementById("resetNoBtn").addEventListener("click", () => document.getElementById("resetConfirm").classList.add("hidden"));
+    document.getElementById("zoomInBtn").addEventListener("click", () => setZoom(zoom + 0.5));
+    document.getElementById("zoomOutBtn").addEventListener("click", () => setZoom(zoom - 0.5));
+    document.getElementById("zoomResetBtn").addEventListener("click", () => setZoom(1));
+
+    document.querySelectorAll("[data-tool]").forEach(btn => btn.addEventListener("click", () => setTool(btn.dataset.tool)));
+    document.querySelectorAll("[data-size]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        brushSize = Number(btn.dataset.size) || 22;
+        document.querySelectorAll("[data-size]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    let lastExportUrl = "";
+    document.getElementById("doneBtn").addEventListener("click", () => {
+      saveCurrentProgress(true);
+      AudioEngine.sfxFanfare();
+      launchConfetti();
+      renderCompositeDataUrl(1200, (url) => {
+        lastExportUrl = url;
+        document.getElementById("donePreviewImg").src = url;
+        document.getElementById("doneModal").classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      if (!lastExportUrl) return;
+      const a = document.createElement("a");
+      a.href = lastExportUrl;
+      a.download = slugify(currentModel ? currentModel.title : "burrero") + "-pintado.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast("¡Dibujo guardado!");
+    });
+    document.getElementById("keepPaintingBtn").addEventListener("click", () => document.getElementById("doneModal").classList.add("hidden"));
+    document.getElementById("backGalleryDoneBtn").addEventListener("click", () => { document.getElementById("doneModal").classList.add("hidden"); closeStudio(); });
+
+    let secretTapCount = 0, secretTapTimer = null;
+    document.getElementById("secretBannerTrigger").addEventListener("click", () => {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2500);
+      if (secretTapCount >= 5) { secretTapCount = 0; openAdminPanel(); }
+    });
+
+    if (window.location.hash === "#admin") setTimeout(openAdminPanel, 150);
+    window.addEventListener("hashchange", () => { if (window.location.hash === "#admin") openAdminPanel(); });
+
+    function openAdminPanel() {
+      document.getElementById("adminBackdrop").classList.remove("hidden");
+      document.getElementById("adminMelodySelect").value = appSettings.melody || "brisa";
+      const pct = Math.round((appSettings.volume || 0.34) * 100);
+      document.getElementById("adminVolSlider").value = pct;
+      document.getElementById("adminVolVal").textContent = pct + "%";
+      document.getElementById("adminAutoMusicChk").checked = appSettings.musicEnabledDefault !== false;
+      document.getElementById("adminSfxChk").checked = appSettings.sfxEnabled !== false;
+      updateCatalogSourceStatus();
+      renderAdminCatalog();
+      renderNewPaletteEditor();
+    }
+
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminBackdrop").classList.add("hidden");
+      if (window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname + window.location.search);
+      renderHome();
+    });
+    document.getElementById("reloadCatalogBtn").addEventListener("click", () => reloadExternalCatalog(true));
+
+    document.querySelectorAll(".admin-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const name = tab.dataset.tab;
+        document.getElementById("adminTabCatalog").classList.toggle("hidden", name !== "catalog");
+        document.getElementById("adminTabAdd").classList.toggle("hidden", name !== "add");
+        document.getElementById("adminTabSettings").classList.toggle("hidden", name !== "settings");
+      });
+    });
+
+    function ensurePack(name) {
+      const cleanName = (name || "El Burrero").trim();
+      const pid = slugify(cleanName);
+      if (!catalog.packs) catalog.packs = [];
+      if (!catalog.packs.find(x => x.id === pid)) catalog.packs.push({ id: pid, name: cleanName, location: cleanName });
+      return pid;
+    }
+
+    function renderAdminCatalog() {
+      document.getElementById("adminCountSpan").textContent = catalog.models.length;
+      const box = document.getElementById("adminTabCatalog");
+      box.innerHTML = "";
+      if (catalog.models.length === 0) {
+        box.innerHTML = '<div class="empty-state">No hay paisajes en el catálogo. Usa «Añadir Modelo» para cargar una imagen nueva.</div>';
+        return;
+      }
+      catalog.models.forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "admin-card";
+        const packObj = (catalog.packs || []).find(p => p.id === m.packId);
+        card.innerHTML = `
+          <div class="admin-model-row">
+            <img class="admin-thumb" src="" alt="${escAttr(m.title)}" />
+            <div>
+              <div class="admin-field-grid">
+                <div><label class="admin-label">Título</label><input class="admin-input" data-field="title" value="${escAttr(m.title)}" /></div>
+                <div><label class="admin-label">Pack / Municipio</label><input class="admin-input" data-field="pack" value="${escAttr(packObj ? packObj.name : m.packId)}" /></div>
+                <div>
+                  <label class="admin-label">Dificultad</label>
+                  <select class="admin-select" data-field="difficulty">
+                    <option value="Fácil" ${m.difficulty === "Fácil" ? "selected" : ""}>Fácil</option>
+                    <option value="Media" ${m.difficulty === "Media" ? "selected" : ""}>Media</option>
+                    <option value="Detallada" ${m.difficulty === "Detallada" ? "selected" : ""}>Detallada</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;padding:8px 0;">
+                    <input type="checkbox" data-field="visible" ${m.visible !== false ? "checked" : ""} /> Visible para niños
+                  </label>
+                </div>
+              </div>
+              <div class="admin-palette-editor" data-palette-box></div>
+              <div class="admin-btn-row">
+                <button class="admin-small-btn" data-act="up" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button class="admin-small-btn" data-act="down" ${idx === catalog.models.length - 1 ? "disabled" : ""}>↓</button>
+                <button class="admin-small-btn primary" data-act="save">💾 Guardar</button>
+                <button class="admin-small-btn" data-act="open">🎨 Probar</button>
+                <button class="admin-small-btn danger" data-act="delete">🗑️ Eliminar</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const thumb = card.querySelector(".admin-thumb");
+        thumb.src = m.mode === "svg_zones" ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.assetData) : m.assetData;
+
+        const pBox = card.querySelector("[data-palette-box]");
+        function drawPal() {
+          pBox.innerHTML = "";
+          (m.palette || []).forEach((col, cIdx) => {
+            const w = document.createElement("span"); w.className = "admin-swatch-wrap";
+            const chip = document.createElement("span"); chip.className = "admin-swatch-chip"; chip.style.display = "inline-block"; chip.style.background = col;
+            const inp = document.createElement("input"); inp.type = "color"; inp.value = col;
+            inp.addEventListener("input", (e) => { m.palette[cIdx] = e.target.value.toUpperCase(); chip.style.background = m.palette[cIdx]; });
+            chip.appendChild(inp);
+            const del = document.createElement("button"); del.className = "admin-swatch-del"; del.textContent = "×";
+            del.addEventListener("click", () => { m.palette.splice(cIdx, 1); drawPal(); });
+            w.appendChild(chip); w.appendChild(del); pBox.appendChild(w);
+          });
+          const addBtn = document.createElement("button"); addBtn.className = "admin-small-btn"; addBtn.textContent = "+ Color";
+          addBtn.addEventListener("click", () => { m.palette.push("#38BDF8"); drawPal(); });
+          pBox.appendChild(addBtn);
+        }
+        drawPal();
+
+        card.querySelector("[data-act='save']").addEventListener("click", () => {
+          m.title = card.querySelector("[data-field='title']").value.trim() || m.title;
+          m.packId = ensurePack(card.querySelector("[data-field='pack']").value);
+          m.difficulty = card.querySelector("[data-field='difficulty']").value;
+          m.visible = card.querySelector("[data-field='visible']").checked;
+          persistCatalog(); showToast("Cambios guardados"); renderAdminCatalog();
+        });
+        card.querySelector("[data-act='up']").addEventListener("click", () => {
+          if (idx <= 0) return;
+          [catalog.models[idx - 1], catalog.models[idx]] = [catalog.models[idx], catalog.models[idx - 1]];
+          persistCatalog(); renderAdminCatalog();
+        });
+        card.querySelector("[data-act='down']").addEventListener("click", () => {
+          if (idx >= catalog.models.length - 1) return;
+          [catalog.models[idx + 1], catalog.models[idx]] = [catalog.models[idx], catalog.models[idx + 1]];
+          persistCatalog(); renderAdminCatalog();
+        });
+        card.querySelector("[data-act='open']").addEventListener("click", () => {
+          document.getElementById("adminBackdrop").classList.add("hidden");
+          openStudio(m);
+        });
+        card.querySelector("[data-act='delete']").addEventListener("click", () => {
+          catalog.models.splice(idx, 1);
+          persistCatalog(); renderAdminCatalog(); showToast("Paisaje eliminado");
+        });
+        box.appendChild(card);
+      });
+    }
+
+    let stagedModel = null;
+    let newPalette = ["#38BDF8", "#0284C7", "#FACC15", "#D4A359", "#22C55E", "#F97316", "#7C3A2D"];
+
+    function renderNewPaletteEditor() {
+      const box = document.getElementById("newPaletteEditor");
+      box.innerHTML = "";
+      newPalette.forEach((col, i) => {
+        const w = document.createElement("span"); w.className = "admin-swatch-wrap";
+        const chip = document.createElement("span"); chip.className = "admin-swatch-chip"; chip.style.display = "inline-block"; chip.style.background = col;
+        const inp = document.createElement("input"); inp.type = "color"; inp.value = col;
+        inp.addEventListener("input", (e) => { newPalette[i] = e.target.value.toUpperCase(); chip.style.background = newPalette[i]; });
+        chip.appendChild(inp);
+        const del = document.createElement("button"); del.className = "admin-swatch-del"; del.textContent = "×";
+        del.addEventListener("click", () => { newPalette.splice(i, 1); renderNewPaletteEditor(); });
+        w.appendChild(chip); w.appendChild(del); box.appendChild(w);
+      });
+      const add = document.createElement("button"); add.className = "admin-small-btn"; add.textContent = "+ Color";
+      add.addEventListener("click", () => { newPalette.push("#38BDF8"); renderNewPaletteEditor(); });
+      box.appendChild(add);
+    }
+
+    function rasterizeUploadedLineArt(img, threshold) {
+      const maxDim = 1000;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(100, Math.round(img.naturalWidth * scale));
+      const h = Math.max(100, Math.round(img.naturalHeight * scale));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      const id = ctx.getImageData(0, 0, w, h); const d = id.data;
+      const low = Math.max(40, threshold - 65);
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        d[i] = 24; d[i + 1] = 30; d[i + 2] = 42;
+        d[i + 3] = Math.max(0, Math.min(255, Math.round(((threshold - lum) / (threshold - low)) * 255)));
+      }
+      ctx.putImageData(id, 0, 0);
+      return { w, h, dataUrl: c.toDataURL("image/png") };
+    }
+
+    function showStagedPreview() {
+      const box = document.getElementById("adminPreviewBox");
+      if (!stagedModel) { box.innerHTML = '<span style="color:#64748B;font-weight:700;">Sube una imagen o pega un SVG para previsualizarlo.</span>'; return; }
+      if (stagedModel.mode === "svg_zones") {
+        box.innerHTML = `<div class="admin-preview-stage" style="width:100%;max-width:420px;height:240px;">${stagedModel.assetData}</div>`;
+      } else {
+        box.innerHTML = `<div class="admin-preview-stage"><canvas id="prevPaintC"></canvas><canvas id="prevLineC" style="position:absolute;inset:0;pointer-events:none;"></canvas></div>`;
+        const pc = document.getElementById("prevPaintC"), lc = document.getElementById("prevLineC");
+        const img = new Image();
+        img.onload = () => {
+          pc.width = stagedModel.width; pc.height = stagedModel.height;
+          lc.width = stagedModel.width; lc.height = stagedModel.height;
+          const pctx = pc.getContext("2d"); pctx.fillStyle = "#FFFFFF"; pctx.fillRect(0, 0, pc.width, pc.height);
+          lc.getContext("2d").drawImage(img, 0, 0);
+        };
+        img.src = stagedModel.assetData;
+      }
+    }
+
+    document.getElementById("newModelFile").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const titleInput = document.getElementById("newModelTitle");
+      if (!titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      if (file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const safeSvg = sanitizeSvgMarkup(String(reader.result), 1000, 720);
+            document.getElementById("thresholdControlWrap").classList.add("hidden");
+            stagedModel = { mode: "svg_zones", width: 1000, height: 720, assetData: safeSvg };
+            showStagedPreview();
+          } catch (e) {
+            stagedModel = null;
+            showStagedPreview();
+            showToast("El archivo SVG no es válido o contiene elementos no permitidos.");
+          }
+        };
+        reader.readAsText(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            document.getElementById("thresholdControlWrap").classList.remove("hidden");
+            const res = rasterizeUploadedLineArt(img, Number(document.getElementById("lineThresholdSlider").value) || 185);
+            stagedModel = { mode: "png_flood", width: res.w, height: res.h, assetData: res.dataUrl, rawImg: img };
+            showStagedPreview();
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById("lineThresholdSlider").addEventListener("input", (e) => {
+      const thr = Number(e.target.value);
+      document.getElementById("thresholdValLabel").textContent = thr;
+      if (stagedModel && stagedModel.rawImg) {
+        const res = rasterizeUploadedLineArt(stagedModel.rawImg, thr);
+        stagedModel.width = res.w; stagedModel.height = res.h; stagedModel.assetData = res.dataUrl;
+        showStagedPreview();
+      }
+    });
+
+    document.getElementById("newSvgPaste").addEventListener("input", (e) => {
+      const txt = e.target.value.trim();
+      stagedModel = null;
+      if (txt.includes("<svg") && /<\/svg\s*>/i.test(txt)) {
+        document.getElementById("thresholdControlWrap").classList.add("hidden");
+        try {
+          stagedModel = { mode: "svg_zones", width: 1000, height: 720, assetData: sanitizeSvgMarkup(txt, 1000, 720) };
+        } catch (e) {
+          showToast("El SVG no es válido o contiene elementos no permitidos.");
+        }
+      }
+      showStagedPreview();
+    });
+
+    document.getElementById("testFillColorBtn").addEventListener("click", () => {
+      if (!stagedModel) { showToast("Primero sube un dibujo."); return; }
+      if (stagedModel.mode === "svg_zones") {
+        const p = document.querySelector("#adminPreviewBox path, #adminPreviewBox circle, #adminPreviewBox rect");
+        if (p) p.setAttribute("fill", "#38BDF8");
+      }
+    });
+
+    document.getElementById("saveNewModelBtn").addEventListener("click", () => {
+      if (!stagedModel) { showToast("Sube una imagen o pega un SVG primero."); return; }
+      catalog.models.push({
+        id: "modelo_" + Date.now(),
+        packId: ensurePack(document.getElementById("newModelPack").value),
+        title: document.getElementById("newModelTitle").value.trim() || "Nuevo Paisaje",
+        difficulty: document.getElementById("newModelDiff").value,
+        description: "",
+        mode: stagedModel.mode,
+        width: stagedModel.width,
+        height: stagedModel.height,
+        assetData: stagedModel.assetData,
+        palette: [...newPalette],
+        visible: true
+      });
+      persistCatalog();
+      stagedModel = null;
+      document.getElementById("newModelTitle").value = "";
+      document.getElementById("newModelFile").value = "";
+      document.getElementById("newSvgPaste").value = "";
+      showStagedPreview();
+      showToast("¡Paisaje añadido al catálogo!");
+      renderAdminCatalog();
+      document.querySelector(".admin-tab[data-tab='catalog']").click();
+    });
+
+    document.getElementById("adminVolSlider").addEventListener("input", (e) => {
+      const pct = Number(e.target.value);
+      document.getElementById("adminVolVal").textContent = pct + "%";
+      AudioEngine.setVolume(pct / 100);
+    });
+    document.getElementById("adminMelodySelect").addEventListener("change", (e) => {
+      appSettings.melody = e.target.value;
+      if (AudioEngine.isPlaying()) AudioEngine.startMusic(true);
+    });
+    document.getElementById("adminPreviewMusicBtn").addEventListener("click", () => {
+      const selected = document.getElementById("adminMelodySelect").value;
+      const changed = appSettings.melody !== selected;
+      appSettings.melody = selected;
+      AudioEngine.setVolume(Number(document.getElementById("adminVolSlider").value) / 100);
+      if (changed || !AudioEngine.isPlaying()) AudioEngine.startMusic(true);
+      else AudioEngine.stopMusic(true);
+    });
+    document.getElementById("adminSaveMusicBtn").addEventListener("click", () => {
+      appSettings.melody = document.getElementById("adminMelodySelect").value;
+      appSettings.volume = Number(document.getElementById("adminVolSlider").value) / 100;
+      appSettings.musicEnabledDefault = document.getElementById("adminAutoMusicChk").checked;
+      appSettings.sfxEnabled = document.getElementById("adminSfxChk").checked;
+      safeSetItem(STORAGE_KEY_SETTINGS, JSON.stringify(appSettings));
+      showToast("Ajustes de música guardados");
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "catalog-burrero.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+      showToast("catalog-burrero.json descargado");
+    });
+
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(catalog)); showToast("JSON copiado"); }
+      catch (e) { showToast("No se pudo copiar."); }
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          catalog = validateCatalog(JSON.parse(String(r.result)));
+          if (!Number.isInteger(catalog.userImagesVersion)) {
+            catalog.userImagesVersion = DEFAULT_CATALOG.userImagesVersion;
+          }
+          const saved = persistCatalog();
+          renderAdminCatalog();
+          renderHome();
+          showToast(saved
+            ? "Catálogo importado (" + catalog.models.length + " paisajes)"
+            : "Importado en memoria; no se pudo guardar en este dispositivo.");
+        } catch (err) { showToast("El JSON no es válido: revisa packs, modelos, dimensiones, paletas y assets."); }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById("restoreDefaultsBtn").addEventListener("click", () => {
+      if (!window.confirm("¿Quieres eliminar todos los paisajes del catálogo?")) return;
+      catalog.models = [];
+      persistCatalog(); renderAdminCatalog(); renderHome(); showToast("Catálogo vacío");
+    });
+
+    /* Splash e inicialización */
+    (function initSplash() {
+      const splash = document.getElementById("splashScreen");
+      const startBtn = document.getElementById("splashStartBtn");
+      const artWrap = document.getElementById("splashArtWrap");
+      if (artWrap) artWrap.innerHTML = '<img src="./assets/Splash.jpeg" alt="Pinta el Burrero" />';
+      if (window.location.hash === "#admin" && splash) { splash.classList.add("hidden"); return; }
+      if (startBtn && splash) {
+        startBtn.addEventListener("click", () => {
+          AudioEngine.autoStartIfEnabled();
+          AudioEngine.sfxPop();
+          splash.classList.add("is-hiding");
+          setTimeout(() => splash.classList.add("hidden"), 480);
+        });
+      }
+    })();
+
+    renderHome();
+    updateCatalogSourceStatus();
+    reloadExternalCatalog(false);
+    window.addEventListener("pagehide", () => {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      if (currentModel) saveCurrentProgress(false);
+      clearTimeout(gestureResetTimer);
+      clearTimeout(secretTapTimer);
+      clearTimeout(showToast._t);
+      if (confettiFrame !== null) {
+        cancelAnimationFrame(confettiFrame);
+        confettiFrame = null;
+      }
+      activePointers.clear();
+      activeSvgObjectUrls.forEach(url => URL.revokeObjectURL(url));
+      activeSvgObjectUrls.clear();
+      AudioEngine.dispose();
+    });
+    window.addEventListener("pageshow", () => AudioEngine.restore());
+  </script>
+</body>
+</html>
