@@ -2388,6 +2388,16 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return false;
             ctx = new AC();
+            const audioContext = ctx;
+            audioContext.onstatechange = () => {
+              if (ctx !== audioContext) return;
+              if (audioContext.state !== "running") {
+                clearInterval(schedulerTimer);
+                schedulerTimer = null;
+                return;
+              }
+              if (isMusicOn && !document.hidden) startScheduler(true);
+            };
 
             const comp = ctx.createDynamicsCompressor();
             comp.threshold.value = -14;
@@ -2713,8 +2723,9 @@
 
       function startScheduler(resetClock = false) {
         if (!isMusicOn || !ctx || document.hidden || ctx.state !== "running") return;
+        if (schedulerTimer !== null) return;
         if (resetClock) nextNoteTime = ctx.currentTime + 0.06;
-        if (schedulerTimer === null) schedulerTimer = setInterval(schedulerTick, 40);
+        schedulerTimer = setInterval(schedulerTick, 40);
         schedulerTick();
       }
 
@@ -3032,9 +3043,19 @@
       applyTransform();
     }
 
-    window.addEventListener("resize", () => {
-      if (!studioView.classList.contains("hidden")) fitStageToViewport();
-    });
+    let stageFitFrame = null;
+    function scheduleStageFit() {
+      if (stageFitFrame !== null) return;
+      stageFitFrame = requestAnimationFrame(() => {
+        stageFitFrame = null;
+        if (!studioView.classList.contains("hidden")) fitStageToViewport();
+      });
+    }
+
+    window.addEventListener("resize", scheduleStageFit, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleStageFit, { passive: true });
+    }
 
     function buildPaletteUI(model) {
       const row = document.getElementById("paletteRow");
@@ -3341,7 +3362,7 @@
           drawBrushSegment(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
         }
       }
-    });
+    }, { passive: true });
 
     canvasViewport.addEventListener("pointermove", (e) => {
       if (!activePointers.has(e.pointerId)) return;
@@ -3367,7 +3388,7 @@
         drawBrushSegment(lastStrokePt, pt);
         lastStrokePt = pt;
       }
-    });
+    }, { passive: true });
 
     function finishPointer(e) {
       activePointers.delete(e.pointerId);
@@ -3389,8 +3410,8 @@
       }
     }
 
-    canvasViewport.addEventListener("pointerup", finishPointer);
-    canvasViewport.addEventListener("pointercancel", finishPointer);
+    canvasViewport.addEventListener("pointerup", finishPointer, { passive: true });
+    canvasViewport.addEventListener("pointercancel", finishPointer, { passive: true });
 
     const activeSvgObjectUrls = new Set();
     function renderCompositeDataUrl(maxWidth, callback) {
