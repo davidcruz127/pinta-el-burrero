@@ -2353,6 +2353,7 @@
       let isMusicOn = false, userMuted = false, schedulerTimer = null, nextNoteTime = 0, currentStep = 0, currentBar = 0;
       let activeTrackId = "brisa", popScaleIdx = 0, activeStopFade = null, resumePromise = null;
       let resumeAfterPageHide = false, lifecycleListenersAttached = false;
+      const stateChangeCounts = { suspended: 0, interrupted: 0 };
 
       function midiToHz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
@@ -2378,19 +2379,21 @@
 
       function ensureContext() {
         try {
-          if (ctx && ctx.state === "closed") {
-            ctx = null;
-            masterGain = musicGain = sfxGain = dryBus = reverbSend = delaySend = null;
-            waveNode = waveGain = waveLfo = waveFilter = waveLfoGain = null;
-            resumePromise = null;
-          }
+          if (ctx && ctx.state === "closed") return false;
           if (!ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return false;
-            ctx = new AC();
+            try {
+              ctx = new AC({ latencyHint: "playback" });
+            } catch (error) {
+              console.warn("AudioContext no acepta latencyHint; se usará la latencia predeterminada.", error);
+              ctx = new AC();
+            }
             const audioContext = ctx;
             audioContext.onstatechange = () => {
               if (ctx !== audioContext) return;
+              if (audioContext.state === "suspended") stateChangeCounts.suspended++;
+              if (audioContext.state === "interrupted") stateChangeCounts.interrupted++;
               if (audioContext.state !== "running") {
                 clearInterval(schedulerTimer);
                 schedulerTimer = null;
@@ -2821,7 +2824,6 @@
           lifecycleListenersAttached = false;
         }
         const closingContext = ctx;
-        ctx = null;
         resumePromise = null;
         masterGain = musicGain = sfxGain = dryBus = reverbSend = delaySend = null;
         if (closingContext && closingContext.state !== "closed") {
@@ -2881,7 +2883,7 @@
         } catch (e) { console.warn("No se pudo reproducir la fanfarria.", e); }
       }
 
-      return { toggleMusic, startMusic, stopMusic, autoStartIfEnabled, setVolume, sfxPop, sfxUndo, sfxFanfare, isPlaying: () => isMusicOn, ensureContext, dispose, pageHide, restore };
+      return { toggleMusic, startMusic, stopMusic, autoStartIfEnabled, setVolume, sfxPop, sfxUndo, sfxFanfare, isPlaying: () => isMusicOn, ensureContext, dispose, pageHide, restore, getStateChangeCounts: () => ({ ...stateChangeCounts }) };
     })();
 
     /* =====================================================================
@@ -3465,7 +3467,10 @@
     let gestureResetTimer = null;
     function scheduleAutoSave(markCompleted) {
       clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(() => saveCurrentProgress(markCompleted), 220);
+      autoSaveTimer = setTimeout(() => {
+        autoSaveTimer = null;
+        saveCurrentProgress(markCompleted);
+      }, 500);
     }
 
     function saveCurrentProgress(markCompleted) {
@@ -3488,6 +3493,17 @@
       });
     }
 
+    function flushAutoSave(saveIfIdle = false) {
+      const hasPendingSave = autoSaveTimer !== null;
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      if (hasPendingSave || saveIfIdle) saveCurrentProgress(false);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) flushAutoSave();
+    });
+
     function resetCanvasNow() {
       if (!currentModel) return;
       pushUndo();
@@ -3499,9 +3515,7 @@
     }
 
     function closeStudio() {
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = null;
-      saveCurrentProgress(false);
+      flushAutoSave(Boolean(currentModel));
       studioView.classList.add("hidden");
       homeView.classList.remove("hidden");
       currentModel = null;
@@ -3572,6 +3586,8 @@
 
     let lastExportUrl = "";
     document.getElementById("doneBtn").addEventListener("click", () => {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
       saveCurrentProgress(true);
       AudioEngine.sfxFanfare();
       launchConfetti();
@@ -3982,9 +3998,7 @@
     updateCatalogSourceStatus();
     reloadExternalCatalog(false);
     window.addEventListener("pagehide", () => {
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = null;
-      if (currentModel) saveCurrentProgress(false);
+      flushAutoSave();
       clearTimeout(gestureResetTimer);
       clearTimeout(secretTapTimer);
       clearTimeout(showToast._t);
