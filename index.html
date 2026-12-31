@@ -686,15 +686,19 @@
     .dock-tools-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      padding: 2px 6px 4px;
     }
-    .dock-tools-row::-webkit-scrollbar { display: none; }
 
-    .tool-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
 
     .tool-pill {
       font-family: var(--font-display);
@@ -702,8 +706,9 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
+      flex: 1 1 auto;
       min-height: 46px;
-      min-width: 48px;
+      min-width: 0;
       padding: 0 12px;
       border-radius: 15px;
       background: #F1F5F9;
@@ -728,6 +733,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex: 0 0 auto;
       background: #F8FAFC;
       padding: 4px 8px;
       border-radius: 14px;
@@ -754,10 +760,26 @@
       align-items: center;
       gap: 12px;
       overflow-x: auto;
-      padding: 10px 10px 12px;
+      padding: 10px 14px 12px;
       scrollbar-width: none;
     }
     .palette-row::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 480px) {
+      .tool-group {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+      }
+      .tool-pill {
+        flex: 1 1 calc(50% - 6px);
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      .brush-sizes {
+        flex: 1 1 100%;
+        justify-content: center;
+      }
+    }
 
     .paint-swatch {
       flex-shrink: 0;
