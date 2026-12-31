@@ -15,19 +15,6 @@
   "userImagesVersion": 3,
   "models": [
     {
-      "id": "nuevas_costa_molinos",
-      "packId": "el_burrero",
-      "title": "Costa y molinos eólicos",
-      "difficulty": "Media",
-      "description": "La costa de El Burrero con las olas y los molinos eólicos.",
-      "mode": "png_flood",
-      "width": 1000,
-      "height": 563,
-      "palette": ["#7DD3FC", "#0284C7", "#0F766E", "#FDE68A", "#78716C", "#F8FAFC", "#94A3B8", "#FACC15"],
-      "visible": true,
-      "assetData": "./assets/costa-molinos-eolicos.png"
-    },
-    {
       "id": "nuevas_barcas_playa",
       "packId": "el_burrero",
       "title": "Barcas en la playa",
@@ -117,6 +104,19 @@
       "palette": ["#38BDF8", "#0284C7", "#FDE68A", "#EF4444", "#22C55E", "#F97316", "#A855F7", "#D6D3D1"],
       "visible": true,
       "assetData": "./assets/portada-pinta-el-burrero.png"
+    },
+    {
+      "id": "nuevas_costa_molinos",
+      "packId": "el_burrero",
+      "title": "Costa y molinos eólicos",
+      "difficulty": "Media",
+      "description": "La costa de El Burrero con las olas y los molinos eólicos.",
+      "mode": "png_flood",
+      "width": 1000,
+      "height": 563,
+      "palette": ["#7DD3FC", "#0284C7", "#0F766E", "#FDE68A", "#78716C", "#F8FAFC", "#94A3B8", "#FACC15"],
+      "visible": true,
+      "assetData": "./assets/costa-molinos-eolicos.png"
     }
   ]
 }

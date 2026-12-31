@@ -8,6 +8,23 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinta El Burrero" />
   <title>Pinta El Burrero</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="Pinta El Burrero" />
+  <meta property="og:title" content="Pinta El Burrero" />
+  <meta property="og:description" content="Juego infantil para colorear paisajes de la playa de El Burrero, en Ingenio, Gran Canaria." />
+  <meta property="og:url" content="https://davidcruz127.github.io/pinta-el-burrero/" />
+  <meta property="og:image" content="https://davidcruz127.github.io/pinta-el-burrero/assets/Splash.jpeg" />
+  <meta property="og:image:secure_url" content="https://davidcruz127.github.io/pinta-el-burrero/assets/Splash.jpeg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="768" />
+  <meta property="og:image:alt" content="Portada de Pinta El Burrero con la playa, el mar y el paseo de El Burrero." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pinta El Burrero" />
+  <meta name="twitter:description" content="Juego infantil para colorear paisajes de la playa de El Burrero, en Ingenio, Gran Canaria." />
+  <meta name="twitter:image" content="https://davidcruz127.github.io/pinta-el-burrero/assets/Splash.jpeg" />
+  <meta name="twitter:image:alt" content="Portada de Pinta El Burrero con la playa, el mar y el paseo de El Burrero." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -735,9 +752,9 @@
     .palette-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       overflow-x: auto;
-      padding: 4px 2px 6px;
+      padding: 10px 10px 12px;
       scrollbar-width: none;
     }
     .palette-row::-webkit-scrollbar { display: none; }
@@ -760,8 +777,9 @@
     }
     .paint-swatch.is-white { background: #FFFFFF; border-color: #CBD5E1; }
     .paint-swatch.selected {
-      transform: translateY(-5px) scale(1.08);
-      border: 4px solid #1E293B;
+      z-index: 2;
+      transform: translateY(-3px) scale(1.04);
+      border: 3px solid #1E293B;
       box-shadow: 0 7px 0 rgba(15,23,42,0.22), inset 0 4px 0 rgba(255,255,255,0.35);
     }
     .paint-swatch.selected::after {
@@ -1131,6 +1149,8 @@
     }
 
     .paint-swatch.selected {
+      z-index: 2;
+      transform: translateY(-3px) scale(1.04);
       border: 3px solid #FFFFFF;
       outline: 3px solid #1E293B;
       outline-offset: 2px;
